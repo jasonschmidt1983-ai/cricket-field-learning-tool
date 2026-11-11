@@ -185,3 +185,42 @@ h1 em { font-style: normal; color: var(--teal-deep); }
 @media (max-width: 560px) { body { font-size: 14px; } .sidebar { padding: 15px 16px; } .brand-name { font-size: 11px; } .topbar { align-items: flex-start; gap: 14px; flex-wrap: wrap; } .topbar-meta { max-width: 170px; } .format-control { flex: 1 1 100%; margin-left: 0; } .format-control__label, .format-help { text-align: left; } .format-switch { width: fit-content; } .icon-button { padding: 8px 10px; } .icon-button__label { display: none; } .intro-block { margin: 55px 0 40px; } h1 { font-size: 46px; } .intro-copy { font-size: 13px; } .field-header, .position-list-header { align-items: flex-start; flex-direction: column; gap: 10px; } .field-header__chips { justify-content: flex-start; } .orientation-chip, .format-chip { align-self: flex-start; } .field-map { border-radius: 24% 24% 21% 21%; } .field-map__orientation { font-size: 8px; } .field-marker { min-height: 32px; min-width: 0; padding: 4px 10px; font-size: 12px; } .position-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coach-panel { padding: 13px; } .coach-card { padding: 17px; } .coach-controls { flex-wrap: wrap; } .coach-controls > * { min-width: 140px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 @media (prefers-contrast: more) { :root { --line: rgba(16,40,43,.42); --ink-faint: #475b5e; } .field-marker, .position-list__button, .coach-card { border-width: 2px; } }
+
+/* Attached SVG field renderer */
+.field-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.field-tool, .field-tool-select { min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-strong); color: var(--ink); padding: 7px 10px; font-size: 11px; font-weight: 700; }
+.field-tool { cursor: pointer; }
+.field-tool:hover, .field-tool[aria-pressed="true"] { background: var(--ink); color: var(--paper-strong); border-color: var(--ink); }
+.field-tool-select { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.field-tool-select select { border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.svg-field { background: #0f6b39; border-radius: 20px; padding: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 12px 30px rgba(16,40,43,.1); }
+.svg-field::before { display: none; }
+.svg-wrapper { width: 100%; max-width: 620px; aspect-ratio: 1; margin: 0 auto; }
+.svg-wrapper svg { display: block; width: 100%; height: 100%; overflow: visible; user-select: none; }
+.svg-boundary { fill: #15803d; stroke: rgba(255,255,255,.75); stroke-width: 3; }
+.svg-rope { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 6 4; }
+.svg-inner-ring { fill: none; stroke: rgba(255,255,255,.65); stroke-width: 2; stroke-dasharray: 8 6; }
+.svg-close-ring { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.svg-pitch { fill: #ca8a04; stroke: rgba(255,255,255,.8); stroke-width: .5; }
+.svg-crease { stroke: #fff; stroke-width: 2; }
+.svg-wicket { fill: #fff; }
+.svg-orientation { fill: rgba(255,255,255,.72); font-size: 10px; font-weight: 800; letter-spacing: .04em; pointer-events: none; }
+.svg-field .field-marker { position: static; display: inline; transform: none; border: 0; padding: 0; min-height: 0; min-width: 0; background: transparent; color: inherit; border-radius: 0; box-shadow: none; cursor: pointer; outline: none; transition: none; }
+.svg-field .field-marker .marker-dot { stroke: #fff; stroke-width: 2; r: 10; transition: r .15s ease, stroke .15s ease, stroke-width .15s ease; }
+.svg-field .marker-dot--close { fill: #ef4444; }
+.svg-field .marker-dot--infield { fill: #38bdf8; }
+.svg-field .marker-dot--outfield { fill: #f59e0b; }
+.svg-field .marker-label { fill: #fff; font-size: 10px; font-weight: 800; paint-order: stroke fill; stroke: #0f172a; stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.svg-field .field-marker:hover .marker-dot, .svg-field .field-marker:focus .marker-dot, .svg-field .field-marker--active .marker-dot { stroke: var(--focus-ring, #fde047); stroke-width: 4px; r: 13; }
+.svg-field .field-marker:focus-visible { outline: 3px solid #fde047; outline-offset: 4px; }
+.svg-map-caption { display: flex; justify-content: space-between; gap: 12px; max-width: 620px; margin: 5px auto 0; color: rgba(255,255,255,.72); font: 9px 'DM Mono', monospace; letter-spacing: .04em; }
+body.high-contrast { --ink: #ffff00; --ink-soft: #fff; --ink-faint: #fff; --paper: #000; --paper-strong: #111; --teal: #ffff00; --teal-deep: #00ffff; --teal-pale: #111; --line: rgba(255,255,255,.7); }
+body.high-contrast .svg-field { background: #002200; }
+body.high-contrast .svg-boundary { fill: #002200; stroke: #fff; }
+body.high-contrast .svg-rope, body.high-contrast .svg-inner-ring, body.high-contrast .svg-close-ring, body.high-contrast .svg-crease { stroke: #fff; }
+body.high-contrast .svg-pitch { fill: #fff; }
+body.high-contrast .svg-orientation, body.high-contrast .svg-field .marker-label { fill: #fff; stroke: #000; }
+body.high-contrast .svg-field .marker-dot--close { fill: #ff3333; }
+body.high-contrast .svg-field .marker-dot--infield { fill: #ffff00; }
+body.high-contrast .svg-field .marker-dot--outfield { fill: #00ffff; }
+@media (max-width: 560px) { .field-tools { align-items: stretch; } .field-tool, .field-tool-select { flex: 1 1 auto; } .svg-field { padding: 8px; } .svg-map-caption { flex-direction: column; gap: 3px; } .svg-field .marker-label { font-size: 8px; } }

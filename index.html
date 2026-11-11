@@ -97,23 +97,29 @@
               </div>
             </div>
 
-            <div class="field-map" aria-label="Interactive cricket field map">
-              <div class="field-map__outer-ring"></div>
-              <div class="field-map__inner-ring"></div>
-              <div class="field-map__side-label field-map__side-label--off" aria-hidden="true">OFF SIDE</div>
-              <div class="field-map__side-label field-map__side-label--leg" aria-hidden="true">LEG SIDE</div>
-              <div class="field-map__scoring-ring field-map__scoring-ring--top" aria-hidden="true"></div>
-              <div class="field-map__scoring-ring field-map__scoring-ring--bottom" aria-hidden="true"></div>
-              <div class="field-map__pitch" aria-hidden="true">
-                <div id="orientation-top" class="pitch-end-label pitch-end-label--top"><span aria-hidden="true">↑</span> BOWLER · NORTH</div>
-                <div class="pitch-line pitch-line--bowler"></div>
-                <div class="pitch-strip"><span id="pitch-measure">18.0 m</span></div>
-                <div class="pitch-line pitch-line--batter"></div>
-                <div id="orientation-bottom" class="pitch-end-label pitch-end-label--bottom">BATTER · SOUTH <span aria-hidden="true">↓</span></div>
+            <div class="field-tools" role="toolbar" aria-label="Field map controls">
+              <button id="toggle-hand" class="field-tool" type="button" aria-pressed="false">Batter: right-handed</button>
+              <button id="toggle-contrast" class="field-tool" type="button" aria-pressed="false">High contrast</button>
+              <label class="field-tool-select">Zone <select id="zone-filter" aria-label="Filter positions by field zone"><option value="all">All</option><option value="close">Close catching</option><option value="infield">Infield</option><option value="outfield">Outfield</option></select></label>
+            </div>
+
+            <div class="field-map svg-field" aria-label="Interactive cricket ground map">
+              <div class="svg-wrapper">
+                <svg id="cricket-svg" viewBox="-240 -240 480 480" role="img" aria-label="Interactive cricket oval. Use Tab or arrow keys to move between positions.">
+                  <ellipse class="svg-boundary" cx="0" cy="0" rx="225" ry="225" />
+                  <ellipse class="svg-rope" cx="0" cy="0" rx="215" ry="215" />
+                  <ellipse class="svg-inner-ring" cx="0" cy="0" rx="130" ry="130" />
+                  <circle class="svg-close-ring" cx="0" cy="20" r="65" />
+                  <rect class="svg-pitch" x="-14" y="-55" width="28" height="90" rx="3" />
+                  <line class="svg-crease" x1="-12" y1="-45" x2="12" y2="-45" />
+                  <line class="svg-crease" x1="-12" y1="20" x2="12" y2="20" />
+                  <circle class="svg-wicket" cx="0" cy="-45" r="2.5" />
+                  <circle class="svg-wicket" cx="0" cy="20" r="2.5" />
+                  <g class="svg-orientation" text-anchor="middle"><text x="0" y="-200">12 · BOWLER NORTH</text><text x="202" y="4">OFF SIDE</text><text x="0" y="210">6 · BATTER SOUTH</text><text x="-202" y="4">LEG SIDE</text></g>
+                  <g id="markers-group" aria-label="Fielding positions"></g>
+                </svg>
               </div>
-              <div class="field-map__center-mark" aria-hidden="true"></div>
-              <div id="field-markers" class="field-markers" aria-label="Fielding positions"></div>
-              <div class="field-map__legend" aria-hidden="true"><span class="legend-key legend-key--active"></span><span>selected</span><span class="legend-key legend-key--other"></span><span>position</span></div>
+              <div class="svg-map-caption"><span>SVG field map</span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
             </div>
 
             <div class="position-list-header">

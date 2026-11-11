@@ -1,324 +1,91 @@
-const referencePositions = [
-  ['Bowler', 0, 22], ['Wicket-keeper', 0, -38], ['Slip', 12, -34], ['Gully', 26, -22],
-  ['Point', 38, -5], ['Cover', 32, 20], ['Extra Cover', 22, 38], ['Mid-off', 12, 48],
-  ['Mid-on', -12, 48], ['Mid-wicket', -32, 18], ['Square Leg', -38, -5], ['Fine Leg', -30, -85],
-  ['Third Man', 35, -80], ['Long Off', 20, 90], ['Long On', -20, 90]
+const positions = [
+  { id: 'wk', name: 'Wicket-Keeper', angle: 0, dist: 40, zone: 'close', side: 'Behind', clock: '6:00', desc: 'Stands directly behind the stumps with gloves to take deliveries and edges from the batter.', tactics: 'Primary catching position for edges and run-outs.' },
+  { id: 'slip1', name: '1st Slip', angle: 335, dist: 45, zone: 'close', side: 'Off', clock: '7:00', desc: 'Stands just outside the wicket-keeper on the off side for fine edged shots.', tactics: 'Catches fast edges nicked off the outside edge of the bat.' },
+  { id: 'slip2', name: '2nd Slip', angle: 320, dist: 50, zone: 'close', side: 'Off', clock: '7:30', desc: 'Next to 1st slip, covering thicker edges moving quickly off-side.', tactics: 'An attacking position used extensively with new balls and fast bowlers.' },
+  { id: 'gully', name: 'Gully', angle: 295, dist: 70, zone: 'close', side: 'Off', clock: '8:00', desc: 'Positioned behind square on the off side to catch flying edges off cuts and drives.', tactics: 'Catches airborne deflections between the slips and point.' },
+  { id: 'leg-slip', name: 'Leg Slip', angle: 25, dist: 45, zone: 'close', side: 'Leg', clock: '5:00', desc: 'Stands behind square on the leg side, directly mirroring first slip.', tactics: 'Catches glances and paddle sweeps off spinners and fast leg-side deliveries.' },
+  { id: 'silly-point', name: 'Silly Point', angle: 260, dist: 35, zone: 'close', side: 'Off', clock: '8:30', desc: 'Extremely close to the batter on the off side, wearing a protective helmet.', tactics: 'Catches bat-pad deflections off spin bowling.' },
+  { id: 'short-leg', name: 'Short Leg', angle: 100, dist: 35, zone: 'close', side: 'Leg', clock: '3:30', desc: 'Extremely close to the batter on the leg side, wearing a protective helmet.', tactics: 'Catches inside-edge bat-pads from defensive shots against spinners and bouncers.' },
+  { id: 'point', name: 'Point', angle: 270, dist: 120, zone: 'infield', side: 'Off', clock: '9:00', desc: 'Square on the off side, 9 o’clock from the batter. Usually the most agile fielder.', tactics: 'Stops square cuts, back-foot punches, and saves quick singles.' },
+  { id: 'cover', name: 'Cover', angle: 235, dist: 120, zone: 'infield', side: 'Off', clock: '10:00', desc: 'Forward of square on the off side. Protects the batter’s favorite driving arc.', tactics: 'Fields drives through the covers and orchestrates run-outs.' },
+  { id: 'extra-cover', name: 'Extra Cover', angle: 215, dist: 120, zone: 'infield', side: 'Off', clock: '10:30', desc: 'Positioned between cover and mid-off on the off side.', tactics: 'Intercepts firm lofted and grounded drives.' },
+  { id: 'mid-off', name: 'Mid-Off', angle: 195, dist: 120, zone: 'infield', side: 'Off', clock: '11:30', desc: 'Straight on the off side, near the bowler’s end.', tactics: 'Stops straight drives and back-foot punches straight down the ground.' },
+  { id: 'bowler', name: 'Bowler', angle: 180, dist: 75, zone: 'infield', side: 'Straight', clock: '12:00', desc: 'Delivers the ball from the opposite stumps and fields straight returns.', tactics: 'Fields caught-and-bowled chances and backs up stumps for run-outs.' },
+  { id: 'mid-on', name: 'Mid-On', angle: 165, dist: 120, zone: 'infield', side: 'Leg', clock: '12:30', desc: 'Straight on the leg side, adjacent to the bowler’s end.', tactics: 'Prevents straight on-drives and pushes to long-on.' },
+  { id: 'mid-wicket', name: 'Mid-Wicket', angle: 125, dist: 120, zone: 'infield', side: 'Leg', clock: '2:00', desc: 'Forward of square on the leg side. Catches pull shots and on-drives.', tactics: 'A crucial position to stop high-scoring pull and flick shots.' },
+  { id: 'square-leg', name: 'Square Leg', angle: 90, dist: 120, zone: 'infield', side: 'Leg', clock: '3:00', desc: 'Directly square of the batter on the leg side, at 3 o’clock.', tactics: 'Catches square sweeps, pulls, and glances off the hips.' },
+  { id: 'third-man', name: 'Third Man', angle: 315, dist: 195, zone: 'outfield', side: 'Off', clock: '7:30', desc: 'Deep on the boundary behind square on the off side.', tactics: 'Saves boundaries from edges, cuts, and guided steers down to the rope.' },
+  { id: 'deep-point', name: 'Deep Point', angle: 270, dist: 200, zone: 'outfield', side: 'Off', clock: '9:00', desc: 'Deep on the boundary directly square of the wicket on the off side.', tactics: 'Prevents boundaries from aggressive square-cut strokes.' },
+  { id: 'deep-cover', name: 'Deep Cover', angle: 235, dist: 200, zone: 'outfield', side: 'Off', clock: '10:00', desc: 'Deep on the boundary covers, preventing lofted drives from reaching the boundary.', tactics: 'A boundary sweeper in limited-overs cricket.' },
+  { id: 'long-off', name: 'Long-Off', angle: 195, dist: 200, zone: 'outfield', side: 'Off', clock: '11:30', desc: 'Straight down the ground on the off-side boundary.', tactics: 'Catches big straight lofted hits over the bowler’s head.' },
+  { id: 'long-on', name: 'Long-On', angle: 165, dist: 200, zone: 'outfield', side: 'Leg', clock: '12:30', desc: 'Straight down the ground on the leg-side boundary.', tactics: 'Catches straight six-hitting attempts to the on-side.' },
+  { id: 'deep-mid-wicket', name: 'Deep Mid-Wicket', angle: 125, dist: 200, zone: 'outfield', side: 'Leg', clock: '2:00', desc: 'Deep boundary on the leg side where big slog sweeps and pull shots land.', tactics: 'A high-traffic boundary catching zone in modern white-ball cricket.' },
+  { id: 'deep-square-leg', name: 'Deep Square Leg', angle: 90, dist: 200, zone: 'outfield', side: 'Leg', clock: '3:00', desc: 'Directly on the leg-side boundary square of the batter.', tactics: 'Catches top-edged hooks and sweeps.' },
+  { id: 'fine-leg', name: 'Fine Leg', angle: 40, dist: 195, zone: 'outfield', side: 'Leg', clock: '4:30', desc: 'Deep boundary behind square on the leg side.', tactics: 'Patrols glances, hooks, and misdirected deliveries down leg side.' }
 ];
 
-const descriptions = {
-  Bowler: ['At the north end of the pitch.', 'North, at the top of the pitch.'],
-  'Wicket-keeper': ['Behind the batter, directly in line with the stumps.', 'South of the pitch, directly behind the batter.'],
-  Slip: ['A close catching position on the off side of the wicket-keeper.', 'East of the keeper, close to the stumps.'],
-  Gully: ['A catching position wider than slip on the off side.', 'East of slip, wider and slightly north.'],
-  Point: ['On the off side, square to the batter.', 'East of the pitch, level with the batter.'],
-  Cover: ['On the off side, in front of square.', 'East of the pitch, north of point.'],
-  'Extra Cover': ['On the off side between cover and mid-off.', 'East of the pitch, north of cover.'],
-  'Mid-off': ['On the off side, closer to the bowler than extra cover.', 'East of the pitch, north of extra cover.'],
-  'Mid-on': ['On the leg side, opposite mid-off.', 'West of the pitch, north of extra cover.'],
-  'Mid-wicket': ['On the leg side, in front of square.', 'West of the pitch, north of square leg.'],
-  'Square Leg': ['On the leg side, square to the batter.', 'West of the pitch, level with the batter.'],
-  'Fine Leg': ['Deep behind square on the leg side.', 'West and deep behind the batter.'],
-  'Third Man': ['Deep behind square on the off side.', 'East and deep behind the batter.'],
-  'Long Off': ['Deep on the off side near the boundary.', 'East and deep in front of the batter.'],
-  'Long On': ['Deep on the leg side near the boundary.', 'West and deep in front of the batter.']
-};
-
-const positions = referencePositions.map(([name, x, y]) => {
-  const [description, cue] = descriptions[name];
-  return { name, short: name.toUpperCase(), x: 50 + x * 0.9, y: 50 - y * 0.42, description, cue };
-});
-
 const formats = {
-  conventional: {
-    label: 'Conventional cricket',
-    help: 'Standard field markings',
-    hint: 'Live field axis: north is bowler, south is batter, east is off side, west is leg side.',
-    chip: '30 yd inner circle',
-    pitch: '27.43 m',
-    announcement: 'Conventional cricket selected. Standard field markings are shown.'
-  },
-  blind: {
-    label: 'Blind cricket · NCIC',
-    help: 'NCIC BLV field markings',
-    hint: 'Live field axis: north is bowler, south is batter, east is off side, west is leg side.',
-    chip: '18 m inner circle · B1 ring 4.5 m',
-    pitch: '18.0 m',
-    announcement: 'Blind cricket selected. The 18 metre inner circle and 4.5 metre B1 scoring rings are shown.'
-  }
+  conventional: { help: 'Standard field markings', hint: 'SVG field map for conventional cricket. Batter is at the bottom; bowler is at the top.', chip: '30 yd inner circle', pitch: '27.43 m', announcement: 'Conventional cricket selected. Standard field markings are shown.' },
+  blind: { help: 'NCIC BLV field markings', hint: 'SVG field map for Blind Cricket. Batter is at the bottom; bowler is at the top.', chip: '18 m inner circle · B1 ring 4.5 m', pitch: '18.0 m', announcement: 'Blind cricket selected. The SVG field map and NCIC markings are shown.' }
 };
 
-const state = { selected: 0, mode: 'guide', format: 'blind', speech: false, quizIndex: 0, quizAnswered: false, score: 0 };
+const state = { selected: 0, mode: 'guide', format: 'blind', speech: false, quizIndex: 0, quizAnswered: false, score: 0, rightHanded: true, filter: 'all' };
 const els = {
-  markers: document.querySelector('#field-markers'),
-  list: document.querySelector('#position-list'),
-  title: document.querySelector('#position-title'),
-  description: document.querySelector('#position-description'),
-  cue: document.querySelector('#position-cue'),
-  number: document.querySelector('#position-number'),
-  progress: document.querySelector('#progress-label'),
-  live: document.querySelector('#live-region'),
-  speechToggle: document.querySelector('#speech-toggle'),
-  speechLabel: document.querySelector('#speech-toggle .icon-button__label'),
-  speakButton: document.querySelector('#speak-button'),
-  speakLabel: document.querySelector('#speak-label'),
-  previous: document.querySelector('#previous-button'),
-  next: document.querySelector('#next-button'),
-  guideTab: document.querySelector('#guide-tab'),
-  quizTab: document.querySelector('#quiz-tab'),
-  guidePanel: document.querySelector('#guide-panel'),
-  quizPanel: document.querySelector('#quiz-panel'),
-  quizNumber: document.querySelector('#quiz-number'),
-  quizQuestion: document.querySelector('#quiz-question'),
-  quizOptions: document.querySelector('#quiz-options'),
-  quizFeedback: document.querySelector('#quiz-feedback'),
-  quizSpeak: document.querySelector('#quiz-speak-button'),
-  nextQuiz: document.querySelector('#next-quiz-button'),
-  restartQuiz: document.querySelector('#restart-quiz-button'),
-  coachStatus: document.querySelector('#coach-status-label'),
-  fieldMap: document.querySelector('.field-map'),
-  fieldHint: document.querySelector('#field-hint'),
-  formatChip: document.querySelector('#format-chip'),
-  formatHelp: document.querySelector('#format-help'),
-  pitchMeasure: document.querySelector('#pitch-measure'),
-  conventionalFormat: document.querySelector('#conventional-format'),
-  blindFormat: document.querySelector('#blind-format'),
-  orientationTop: document.querySelector('#orientation-top'),
-  orientationBottom: document.querySelector('#orientation-bottom'),
-  orientationChip: document.querySelector('#orientation-chip')
+  markersGroup: document.querySelector('#markers-group'), list: document.querySelector('#position-list'), title: document.querySelector('#position-title'), description: document.querySelector('#position-description'), cue: document.querySelector('#position-cue'), number: document.querySelector('#position-number'), progress: document.querySelector('#progress-label'), live: document.querySelector('#live-region'), speechToggle: document.querySelector('#speech-toggle'), speechLabel: document.querySelector('#speech-toggle .icon-button__label'), speakButton: document.querySelector('#speak-button'), speakLabel: document.querySelector('#speak-label'), previous: document.querySelector('#previous-button'), next: document.querySelector('#next-button'), guideTab: document.querySelector('#guide-tab'), quizTab: document.querySelector('#quiz-tab'), guidePanel: document.querySelector('#guide-panel'), quizPanel: document.querySelector('#quiz-panel'), quizNumber: document.querySelector('#quiz-number'), quizQuestion: document.querySelector('#quiz-question'), quizOptions: document.querySelector('#quiz-options'), quizFeedback: document.querySelector('#quiz-feedback'), quizSpeak: document.querySelector('#quiz-speak-button'), nextQuiz: document.querySelector('#next-quiz-button'), restartQuiz: document.querySelector('#restart-quiz-button'), coachStatus: document.querySelector('#coach-status-label'), fieldMap: document.querySelector('.field-map'), fieldHint: document.querySelector('#field-hint'), formatChip: document.querySelector('#format-chip'), formatHelp: document.querySelector('#format-help'), pitchMeasure: document.querySelector('#pitch-measure'), conventionalFormat: document.querySelector('#conventional-format'), blindFormat: document.querySelector('#blind-format'), handButton: document.querySelector('#toggle-hand'), contrastButton: document.querySelector('#toggle-contrast'), zoneFilter: document.querySelector('#zone-filter')
 };
 
-function announce(message) {
-  els.live.textContent = '';
-  window.setTimeout(() => { els.live.textContent = message; }, 30);
-}
-
-function speak(text) {
-  if (!state.speech || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.92;
-  utterance.pitch = 1;
-  window.speechSynthesis.speak(utterance);
-}
-
-function positionText(index) {
-  const p = positions[index];
-  return `${p.name}. ${p.description} Spatial cue: ${p.cue}`;
-}
+function visiblePositions() { return positions.filter((position) => state.filter === 'all' || position.zone === state.filter); }
+function announce(message) { els.live.textContent = ''; window.setTimeout(() => { els.live.textContent = message; }, 30); }
+function speak(text) { if (!state.speech || !('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.rate = 0.92; window.speechSynthesis.speak(utterance); }
+function getCoordinates(position) { let angle = position.angle; if (!state.rightHanded) angle = (360 - angle) % 360; const radians = angle * Math.PI / 180; return { x: position.dist * Math.sin(radians), y: 20 + position.dist * Math.cos(radians) }; }
+function sideText(position) { if (position.side === 'Straight' || position.side === 'Behind') return position.side; if (state.rightHanded) return `${position.side} side`; return `${position.side === 'Off' ? 'Leg' : 'Off'} side`; }
+function positionText(index) { const position = positions[index]; return `${position.name}. ${position.desc} ${position.tactics}`; }
 
 function setFormat(format, shouldSpeak = true) {
-  const detail = formats[format];
-  if (!detail) return;
-  state.format = format;
-  const isBlind = format === 'blind';
-  els.fieldMap.classList.toggle('field-map--blind', isBlind);
-  els.fieldMap.classList.toggle('field-map--conventional', !isBlind);
-  els.conventionalFormat.classList.toggle('format-option--active', !isBlind);
-  els.blindFormat.classList.toggle('format-option--active', isBlind);
-  els.conventionalFormat.setAttribute('aria-checked', String(!isBlind));
-  els.blindFormat.setAttribute('aria-checked', String(isBlind));
-  els.fieldHint.textContent = detail.hint;
-  els.formatChip.innerHTML = `<span class="format-chip__dot"></span>${detail.chip}`;
-  els.formatHelp.textContent = detail.help;
-  els.pitchMeasure.textContent = detail.pitch;
-  els.orientationTop.innerHTML = '<span aria-hidden="true">↑</span> BOWLER · NORTH';
-  els.orientationBottom.innerHTML = 'BATTER · SOUTH <span aria-hidden="true">↓</span>';
-  els.orientationChip.innerHTML = '<span class="orientation-chip__dot"></span>North = bowler · east = off side';
-  renderMarkers();
+  const detail = formats[format]; if (!detail) return; state.format = format;
+  const isBlind = format === 'blind'; els.fieldMap.classList.toggle('field-map--blind', isBlind); els.fieldMap.classList.toggle('field-map--conventional', !isBlind);
+  els.conventionalFormat.classList.toggle('format-option--active', !isBlind); els.blindFormat.classList.toggle('format-option--active', isBlind);
+  els.conventionalFormat.setAttribute('aria-checked', String(!isBlind)); els.blindFormat.setAttribute('aria-checked', String(isBlind));
+  els.fieldHint.textContent = detail.hint; els.formatChip.innerHTML = `<span class="format-chip__dot"></span>${detail.chip}`; els.formatHelp.textContent = detail.help; els.pitchMeasure.textContent = detail.pitch;
   if (shouldSpeak) { announce(detail.announcement); speak(detail.announcement); }
 }
 
+function createSvgElement(name, attrs = {}) { const element = document.createElementNS('http://www.w3.org/2000/svg', name); Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value)); return element; }
 function renderMarkers() {
-  els.markers.innerHTML = positions.map((position, index) => {
-    const layoutPosition = position;
-    return `
-    <button class="field-marker ${index === state.selected ? 'field-marker--active' : ''}" style="left:${layoutPosition.x}%;top:${layoutPosition.y}%" type="button" data-position="${index}" aria-label="${position.name}: ${position.cue}" aria-pressed="${index === state.selected}">
-      <span class="field-marker__dot" aria-hidden="true"></span><span class="field-marker__label">${position.name}</span>
-    </button>`;
-  }).join('');
-  els.markers.querySelectorAll('[data-position]').forEach((button) => button.addEventListener('click', () => selectPosition(Number(button.dataset.position), true)));
+  const visible = visiblePositions(); els.markersGroup.innerHTML = '';
+  visible.forEach((position) => {
+    const { x, y } = getCoordinates(position); const index = positions.indexOf(position); const group = createSvgElement('g', { class: `field-marker ${index === state.selected ? 'field-marker--active' : ''}`, tabindex: '0', role: 'button', 'aria-label': `${position.name}. ${position.clock}, ${sideText(position)}, ${position.zone} zone.`, 'aria-pressed': String(index === state.selected) });
+    group.dataset.index = index;
+    group.append(createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), createSvgElement('text', { x, y: y + 17, class: 'marker-label', 'text-anchor': 'middle' }));
+    group.lastChild.textContent = position.name;
+    group.addEventListener('click', () => selectPosition(index, true));
+    group.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectPosition(index, true); } if (['ArrowRight', 'ArrowDown'].includes(event.key)) { event.preventDefault(); moveVisible(1); } if (['ArrowLeft', 'ArrowUp'].includes(event.key)) { event.preventDefault(); moveVisible(-1); } });
+    els.markersGroup.appendChild(group);
+  });
 }
-
 function renderPositionList() {
-  els.list.innerHTML = positions.map((position, index) => `
-    <button class="position-list__button ${index === state.selected ? 'position-list__button--active' : ''}" type="button" data-position="${index}" aria-label="Learn about ${position.name}" aria-current="${index === state.selected ? 'true' : 'false'}">
-      <span class="position-list__number">${String(index + 1).padStart(2, '0')}</span><span class="position-list__name">${position.name}</span>
-    </button>`).join('');
+  const visible = visiblePositions(); document.querySelector('#position-count').textContent = `${visible.length} positions`;
+  els.list.innerHTML = visible.map((position) => { const index = positions.indexOf(position); return `<button class="position-list__button ${index === state.selected ? 'position-list__button--active' : ''}" type="button" data-position="${index}" aria-label="Learn about ${position.name}" aria-current="${index === state.selected ? 'true' : 'false'}"><span class="position-list__number">${String(index + 1).padStart(2, '0')}</span><span class="position-list__name">${position.name}</span></button>`; }).join('');
   els.list.querySelectorAll('[data-position]').forEach((button) => button.addEventListener('click', () => selectPosition(Number(button.dataset.position), true)));
 }
+function renderField() { renderMarkers(); renderPositionList(); }
+function updateGuide() { const position = positions[state.selected]; els.title.textContent = position.name; els.description.textContent = position.desc; els.cue.textContent = `${position.clock} from the batter · ${sideText(position)} · ${position.tactics}`; els.number.textContent = String(state.selected + 1).padStart(2, '0'); els.progress.textContent = `${state.selected + 1} / ${positions.length}`; els.previous.disabled = state.selected === 0; els.next.textContent = state.selected === positions.length - 1 ? 'Restart positions  ↺' : 'Next position  →'; els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this'; els.coachStatus.textContent = state.selected === 0 ? 'START HERE' : 'POSITION SELECTED'; renderField(); }
+function selectPosition(index, shouldSpeak = false) { const source = document.activeElement; state.selected = (index + positions.length) % positions.length; updateGuide(); const target = source?.dataset?.index !== undefined ? els.markersGroup.querySelector(`[data-index="${state.selected}"]`) : els.list.querySelector(`[data-position="${state.selected}"]`); if (target) window.requestAnimationFrame(() => target.focus()); const message = positionText(state.selected); announce(message); if (shouldSpeak) speak(message); }
+function moveVisible(direction) { const visible = visiblePositions(); if (!visible.length) return; const current = visible.indexOf(positions[state.selected]); const next = current < 0 ? 0 : (current + direction + visible.length) % visible.length; selectPosition(positions.indexOf(visible[next]), true); }
 
-function updateGuide() {
-  const p = positions[state.selected];
-  els.title.textContent = p.name;
-  els.description.textContent = p.description;
-  els.cue.textContent = p.cue;
-  els.number.textContent = String(state.selected + 1).padStart(2, '0');
-  els.progress.textContent = `${state.selected + 1} / ${positions.length}`;
-  els.previous.disabled = state.selected === 0;
-  els.next.textContent = state.selected === positions.length - 1 ? 'Restart positions  ↺' : 'Next position  →';
-  els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this';
-  els.coachStatus.textContent = state.selected === 0 ? 'START HERE' : 'POSITION SELECTED';
-  renderMarkers();
-  renderPositionList();
-}
+function setMode(mode) { state.mode = mode; const guide = mode === 'guide'; const quiz = mode === 'quiz'; els.guideTab.classList.toggle('mode-tab--active', guide); els.quizTab.classList.toggle('mode-tab--active', quiz); els.guideTab.setAttribute('aria-selected', String(guide)); els.quizTab.setAttribute('aria-selected', String(quiz)); els.guidePanel.hidden = !guide; els.quizPanel.hidden = !quiz; els.coachStatus.textContent = guide ? 'POSITION SELECTED' : quiz ? 'RECALL MODE' : 'FREE EXPLORE'; if (quiz) renderQuiz(); announce(guide ? 'Guide mode. Use the SVG field map or Next position to explore.' : quiz ? 'Quiz mode. Choose the position that matches the question.' : 'Guide closed. Explore freely from the SVG field map.'); }
+function createQuizOptions(correctIndex) { const candidates = [correctIndex]; while (candidates.length < 4) { const candidate = Math.floor(Math.random() * positions.length); if (!candidates.includes(candidate)) candidates.push(candidate); } return candidates.sort(() => Math.random() - 0.5); }
+function renderQuiz() { const correct = state.quizIndex % positions.length; const position = positions[correct]; els.quizNumber.textContent = String(state.quizIndex + 1).padStart(2, '0'); els.quizQuestion.textContent = `Which position is at ${position.clock} on the ${sideText(position).toLowerCase()}?`; els.quizFeedback.hidden = true; els.quizSpeak.hidden = true; els.nextQuiz.hidden = true; state.quizAnswered = false; els.quizOptions.innerHTML = createQuizOptions(correct).map((index) => `<button class="quiz-option" type="button" data-answer="${index}">${positions[index].name}</button>`).join(''); els.quizOptions.querySelectorAll('[data-answer]').forEach((button) => button.addEventListener('click', () => answerQuiz(Number(button.dataset.answer), correct))); }
+function renderQuizComplete() { const scoreText = `You finished the field check with ${state.score} out of ${positions.length} correct.`; els.quizNumber.textContent = 'DONE'; els.quizQuestion.textContent = 'You finished the field check.'; els.quizOptions.innerHTML = ''; els.quizFeedback.hidden = true; els.quizSpeak.hidden = false; els.nextQuiz.hidden = true; announce(scoreText); speak(scoreText); }
+function answerQuiz(answer, correct) { if (state.quizAnswered) return; state.quizAnswered = true; const correctAnswer = answer === correct; if (correctAnswer) state.score += 1; els.quizOptions.querySelectorAll('.quiz-option').forEach((button) => { const option = Number(button.dataset.answer); button.disabled = true; if (option === correct) button.classList.add('quiz-option--correct'); if (option === answer && !correctAnswer) button.classList.add('quiz-option--wrong'); }); els.quizFeedback.hidden = false; els.quizFeedback.className = `quiz-feedback ${correctAnswer ? 'quiz-feedback--correct' : 'quiz-feedback--wrong'}`; els.quizFeedback.textContent = correctAnswer ? `Good choice. ${positions[correct].name} is at ${positions[correct].clock}.` : `Not quite. The answer is ${positions[correct].name}, at ${positions[correct].clock}.`; els.nextQuiz.hidden = false; els.nextQuiz.textContent = state.quizIndex === positions.length - 1 ? 'See your result' : 'Next question  →'; els.quizSpeak.hidden = false; announce(els.quizFeedback.textContent); speak(els.quizFeedback.textContent); }
+function nextQuiz() { if (state.quizIndex === positions.length - 1) { renderQuizComplete(); return; } state.quizIndex += 1; renderQuiz(); }
+function toggleSpeech() { state.speech = !state.speech; els.speechToggle.setAttribute('aria-pressed', String(state.speech)); els.speechToggle.setAttribute('aria-label', state.speech ? 'Turn spoken feedback off' : 'Turn spoken feedback on'); els.speechLabel.textContent = state.speech ? 'Voice on' : 'Voice off'; els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this'; announce(state.speech ? 'Spoken feedback on.' : 'Spoken feedback off.'); if (!state.speech && 'speechSynthesis' in window) window.speechSynthesis.cancel(); }
 
-function selectPosition(index, shouldSpeak = false) {
-  const source = document.activeElement;
-  const sourceKind = source?.classList.contains('position-list__button') ? 'list' : source?.classList.contains('field-marker') ? 'marker' : null;
-  state.selected = (index + positions.length) % positions.length;
-  updateGuide();
-  if (sourceKind) window.requestAnimationFrame(() => document.querySelector(sourceKind === 'list' ? `.position-list__button[data-position="${state.selected}"]` : `.field-marker[data-position="${state.selected}"]`)?.focus());
-  const message = positionText(state.selected);
-  announce(message);
-  if (shouldSpeak) speak(message);
-}
+els.speechToggle.addEventListener('click', toggleSpeech); els.speakButton.addEventListener('click', () => { if (!state.speech) toggleSpeech(); speak(positionText(state.selected)); announce(positionText(state.selected)); }); els.previous.addEventListener('click', () => selectPosition(state.selected - 1, true)); els.next.addEventListener('click', () => selectPosition(state.selected === positions.length - 1 ? 0 : state.selected + 1, true)); els.guideTab.addEventListener('click', () => setMode('guide')); els.quizTab.addEventListener('click', () => setMode('quiz')); els.nextQuiz.addEventListener('click', nextQuiz); els.quizSpeak.addEventListener('click', () => speak(els.quizFeedback.hidden ? `You finished the field check with ${state.score} out of ${positions.length} correct.` : els.quizFeedback.textContent)); els.restartQuiz.addEventListener('click', () => { state.quizIndex = 0; state.score = 0; renderQuiz(); announce('Quiz restarted.'); }); els.conventionalFormat.addEventListener('click', () => setFormat('conventional')); els.blindFormat.addEventListener('click', () => setFormat('blind')); document.querySelector('#exit-guide-button').addEventListener('click', () => setMode('explore')); document.querySelector('#return-guide-button').addEventListener('click', () => setMode('guide'));
+els.handButton.addEventListener('click', () => { state.rightHanded = !state.rightHanded; els.handButton.textContent = `Batter: ${state.rightHanded ? 'right' : 'left'}-handed`; els.handButton.setAttribute('aria-pressed', String(!state.rightHanded)); renderField(); announce(`Field positions mirrored for a ${state.rightHanded ? 'right' : 'left'}-handed batter.`); });
+els.contrastButton.addEventListener('click', () => { const enabled = document.body.classList.toggle('high-contrast'); els.contrastButton.setAttribute('aria-pressed', String(enabled)); announce(enabled ? 'High contrast mode enabled.' : 'High contrast mode disabled.'); });
+els.zoneFilter.addEventListener('change', (event) => { state.filter = event.target.value; const visible = visiblePositions(); if (!visible.some((position) => positions.indexOf(position) === state.selected)) state.selected = positions.indexOf(visible[0] || positions[0]); updateGuide(); announce(`Showing ${event.target.options[event.target.selectedIndex].text}.`); });
 
-function setMode(mode) {
-  state.mode = mode;
-  const guide = mode === 'guide';
-  const quiz = mode === 'quiz';
-  els.guideTab.classList.toggle('mode-tab--active', guide);
-  els.quizTab.classList.toggle('mode-tab--active', quiz);
-  els.guideTab.setAttribute('aria-selected', String(guide));
-  els.quizTab.setAttribute('aria-selected', String(quiz));
-  els.guidePanel.hidden = !guide;
-  els.quizPanel.hidden = !quiz;
-  document.querySelectorAll('.rail-step').forEach((step, index) => step.classList.toggle('rail-step--active', guide ? index < 2 : quiz && index === 2 || mode === 'explore' && index === 1));
-  els.coachStatus.textContent = guide ? (state.selected === 0 ? 'START HERE' : 'POSITION SELECTED') : quiz ? 'RECALL MODE' : 'FREE EXPLORE';
-  if (quiz) renderQuiz();
-  announce(guide ? 'Guide mode. Use the field map or Next position to explore.' : quiz ? 'Quiz mode. Choose the position that matches the question.' : 'Guide closed. Explore freely from the field map.');
-}
+document.addEventListener('keydown', (event) => { const tag = document.activeElement?.tagName; if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return; if (event.key === 'ArrowRight' && state.mode === 'guide') { event.preventDefault(); moveVisible(1); } if (event.key === 'ArrowLeft' && state.mode === 'guide') { event.preventDefault(); moveVisible(-1); } if (event.key.toLowerCase() === 'r') { event.preventDefault(); speak(positionText(state.selected)); announce(positionText(state.selected)); } if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSpeech(); } if (event.key.toLowerCase() === 'g') setMode('guide'); if (event.key.toLowerCase() === 'q') setMode('quiz'); });
 
-function createQuizOptions(correctIndex) {
-  const candidates = [correctIndex];
-  while (candidates.length < 4) {
-    const candidate = Math.floor(Math.random() * positions.length);
-    if (!candidates.includes(candidate)) candidates.push(candidate);
-  }
-  return candidates.sort(() => Math.random() - 0.5);
-}
-
-function renderQuiz() {
-  const correct = state.quizIndex % positions.length;
-  const correctPosition = positions[correct];
-  const questionTemplates = [
-    `Which position is ${correctPosition.cue.toLowerCase()}`,
-    `Which fielding position matches this cue: ${correctPosition.cue}`,
-    `Which position protects this area: ${correctPosition.cue}`
-  ];
-  els.quizNumber.textContent = String(state.quizIndex + 1).padStart(2, '0');
-  els.quizQuestion.textContent = questionTemplates[state.quizIndex % questionTemplates.length];
-  document.querySelector('#quiz-panel .coach-card__description').textContent = 'Choose the best answer. You’ll get a clear cue after every try.';
-  els.quizFeedback.hidden = true;
-  els.quizFeedback.className = 'quiz-feedback';
-  els.quizSpeak.hidden = true;
-  els.nextQuiz.hidden = true;
-  state.quizAnswered = false;
-  els.quizOptions.innerHTML = createQuizOptions(correct).map((index) => `<button class="quiz-option" type="button" data-answer="${index}">${positions[index].name}</button>`).join('');
-  els.quizOptions.querySelectorAll('[data-answer]').forEach((button) => button.addEventListener('click', () => answerQuiz(Number(button.dataset.answer), correct)));
-}
-
-function renderQuizComplete() {
-  const scoreText = `You finished the field check with ${state.score} out of ${positions.length} correct.`;
-  els.quizNumber.textContent = 'DONE';
-  els.quizQuestion.textContent = 'You finished the field check.';
-  document.querySelector('#quiz-panel .coach-card__description').textContent = scoreText + ' Repeat the quiz or return to guided learning to strengthen the map.';
-  els.quizOptions.innerHTML = '';
-  els.quizFeedback.hidden = true;
-  els.quizSpeak.hidden = false;
-  els.quizSpeak.querySelector('span:nth-child(2)').textContent = 'Read my result aloud';
-  els.nextQuiz.hidden = true;
-  announce(scoreText);
-  speak(scoreText);
-}
-
-function answerQuiz(answer, correct) {
-  if (state.quizAnswered) return;
-  state.quizAnswered = true;
-  const isCorrect = answer === correct;
-  if (isCorrect) state.score += 1;
-  els.quizOptions.querySelectorAll('.quiz-option').forEach((button) => {
-    const option = Number(button.dataset.answer);
-    button.disabled = true;
-    if (option === correct) button.classList.add('quiz-option--correct');
-    if (option === answer && !isCorrect) button.classList.add('quiz-option--wrong');
-  });
-  els.quizFeedback.hidden = false;
-  els.quizFeedback.classList.add(isCorrect ? 'quiz-feedback--correct' : 'quiz-feedback--wrong');
-  els.quizFeedback.textContent = isCorrect ? `Good choice. ${positions[correct].name} is ${positions[correct].cue.toLowerCase()}` : `Not quite. The answer is ${positions[correct].name}: ${positions[correct].cue}`;
-  els.nextQuiz.hidden = false;
-  els.nextQuiz.textContent = state.quizIndex === positions.length - 1 ? 'See your result' : 'Next question  →';
-  els.quizSpeak.hidden = false;
-  const message = els.quizFeedback.textContent;
-  announce(message);
-  speak(message);
-}
-
-function nextQuiz() {
-  if (state.quizIndex === positions.length - 1) { renderQuizComplete(); return; }
-  state.quizIndex += 1;
-  renderQuiz();
-  announce(`Question ${state.quizIndex + 1}. ${els.quizQuestion.textContent}`);
-}
-
-function toggleSpeech() {
-  state.speech = !state.speech;
-  els.speechToggle.setAttribute('aria-pressed', String(state.speech));
-  els.speechToggle.setAttribute('aria-label', state.speech ? 'Turn spoken feedback off' : 'Turn spoken feedback on');
-  els.speechLabel.textContent = state.speech ? 'Voice on' : 'Voice off';
-  els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this';
-  announce(state.speech ? 'Spoken feedback on.' : 'Spoken feedback off.');
-  if (state.speech) speak('Spoken feedback on. ' + positionText(state.selected));
-  else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-}
-
-els.speechToggle.addEventListener('click', toggleSpeech);
-els.speakButton.addEventListener('click', () => {
-  if (!state.speech) { toggleSpeech(); return; }
-  speak(positionText(state.selected));
-  announce(positionText(state.selected));
-});
-els.previous.addEventListener('click', () => selectPosition(state.selected - 1, true));
-els.next.addEventListener('click', () => selectPosition(state.selected === positions.length - 1 ? 0 : state.selected + 1, true));
-els.guideTab.addEventListener('click', () => setMode('guide'));
-els.quizTab.addEventListener('click', () => setMode('quiz'));
-els.nextQuiz.addEventListener('click', nextQuiz);
-els.quizSpeak.addEventListener('click', () => { const message = els.quizFeedback.hidden ? `You finished the field check with ${state.score} out of ${positions.length} correct.` : els.quizFeedback.textContent; speak(message); announce(message); });
-els.restartQuiz.addEventListener('click', () => { state.quizIndex = 0; state.score = 0; renderQuiz(); announce('Quiz restarted.'); });
-els.conventionalFormat.addEventListener('click', () => setFormat('conventional'));
-els.blindFormat.addEventListener('click', () => setFormat('blind'));
-document.querySelector('#exit-guide-button').addEventListener('click', () => { setMode('explore'); window.requestAnimationFrame(() => document.querySelector('.field-marker--active')?.focus()); });
-document.querySelector('#return-guide-button').addEventListener('click', () => setMode('guide'));
-
-function handleTabKeydown(event) {
-  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-  event.preventDefault();
-  const target = event.key === 'Home' ? els.guideTab : event.key === 'End' ? els.quizTab : event.key === 'ArrowRight' ? els.quizTab : els.guideTab;
-  target.focus();
-  setMode(target === els.guideTab ? 'guide' : 'quiz');
-}
-els.guideTab.addEventListener('keydown', handleTabKeydown);
-els.quizTab.addEventListener('keydown', handleTabKeydown);
-function handleFormatKeydown(event) {
-  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-  event.preventDefault();
-  const target = event.key === 'Home' || event.key === 'ArrowLeft' ? els.conventionalFormat : els.blindFormat;
-  target.focus();
-  setFormat(target === els.blindFormat ? 'blind' : 'conventional');
-}
-els.conventionalFormat.addEventListener('keydown', handleFormatKeydown);
-els.blindFormat.addEventListener('keydown', handleFormatKeydown);
-document.addEventListener('keydown', (event) => {
-  const tag = document.activeElement?.tagName;
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
-  if (['tab', 'radio'].includes(document.activeElement?.getAttribute('role'))) return;
-  if (event.key === 'ArrowRight' && state.mode === 'guide') { event.preventDefault(); selectPosition(state.selected + 1, true); }
-  if (event.key === 'ArrowLeft' && state.mode === 'guide') { event.preventDefault(); selectPosition(state.selected - 1, true); }
-  if (event.key.toLowerCase() === 'r') { event.preventDefault(); const message = state.mode === 'guide' ? positionText(state.selected) : state.mode === 'quiz' ? (els.quizFeedback.hidden ? els.quizQuestion.textContent : els.quizFeedback.textContent) : positionText(state.selected); speak(message); announce(message); }
-  if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSpeech(); }
-  if (event.key.toLowerCase() === 'g') { event.preventDefault(); setMode('guide'); }
-  if (event.key.toLowerCase() === 'q') { event.preventDefault(); setMode('quiz'); }
-});
-
-setFormat('blind', false);
-updateGuide();
+setFormat('blind', false); updateGuide();
