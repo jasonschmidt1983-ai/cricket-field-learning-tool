@@ -100,26 +100,30 @@
             <div class="field-tools" role="toolbar" aria-label="Field map controls">
               <button id="toggle-hand" class="field-tool" type="button" aria-pressed="false">Batter: right-handed</button>
               <button id="toggle-contrast" class="field-tool" type="button" aria-pressed="false">High contrast</button>
-              <label class="field-tool-select">Zone <select id="zone-filter" aria-label="Filter positions by field zone"><option value="all">All</option><option value="close">Close catching</option><option value="infield">Infield</option><option value="outfield">Outfield</option></select></label>
+              <label class="field-tool-select">Depth <select id="zone-filter" aria-label="Filter positions by field depth"><option value="all">All depths</option><option value="close">Short · close catching</option><option value="infield">Mid · infield</option><option value="outfield">Deep · boundary</option></select></label>
             </div>
 
-            <div class="field-map svg-field" aria-label="Interactive cricket ground map">
+            <div class="field-map svg-field" aria-label="Interactive cricket ground clock map">
               <div class="svg-wrapper">
-                <svg id="cricket-svg" viewBox="-240 -240 480 480" role="img" aria-label="Interactive cricket oval. Use Tab or arrow keys to move between positions.">
+                <svg id="cricket-svg" viewBox="-250 -250 500 500" role="img" aria-label="Cricket ground clock. Batter at centre. 12 is bowler, 6 is wicket-keeper. Use Tab or arrow keys to move between positions.">
+                  <ellipse class="svg-outer-grass" cx="0" cy="0" rx="240" ry="240" />
                   <ellipse class="svg-boundary" cx="0" cy="0" rx="225" ry="225" />
                   <ellipse class="svg-rope" cx="0" cy="0" rx="215" ry="215" />
                   <ellipse class="svg-inner-ring" cx="0" cy="0" rx="130" ry="130" />
-                  <circle class="svg-close-ring" cx="0" cy="20" r="65" />
-                  <rect class="svg-pitch" x="-14" y="-55" width="28" height="90" rx="3" />
-                  <line class="svg-crease" x1="-12" y1="-45" x2="12" y2="-45" />
-                  <line class="svg-crease" x1="-12" y1="20" x2="12" y2="20" />
-                  <circle class="svg-wicket" cx="0" cy="-45" r="2.5" />
-                  <circle class="svg-wicket" cx="0" cy="20" r="2.5" />
-                  <g class="svg-orientation" text-anchor="middle"><text x="0" y="-200">12 · BOWLER NORTH</text><text x="202" y="4">OFF SIDE</text><text x="0" y="210">6 · BATTER SOUTH</text><text x="-202" y="4">LEG SIDE</text></g>
+                  <circle class="svg-close-ring" cx="0" cy="0" r="60" />
+                  <rect class="svg-pitch" x="-12" y="-85" width="24" height="110" rx="3" />
+                  <line class="svg-crease" x1="-12" y1="-85" x2="12" y2="-85" />
+                  <line class="svg-crease" x1="-12" y1="0" x2="12" y2="0" />
+                  <circle class="svg-wicket" cx="0" cy="-85" r="2.5" />
+                  <circle class="svg-wicket" cx="0" cy="0" r="3.5" />
+                  <text class="svg-batter-label" x="0" y="-8" text-anchor="middle">BATTER</text>
+                  <g class="svg-clock" text-anchor="middle" dominant-baseline="middle"><text x="0" y="-230">12 · BOWLER</text><text x="115" y="-200">1</text><text x="200" y="-115">2</text><text x="232" y="0">3</text><text x="200" y="115">4</text><text x="115" y="200">5</text><text x="0" y="232">6 · KEEPER</text><text x="-115" y="200">7</text><text x="-200" y="115">8</text><text x="-232" y="0">9</text><text x="-200" y="-115">10</text><text x="-115" y="-200">11</text></g>
+                  <g class="svg-orientation" text-anchor="middle"><text x="145" y="0">OFF SIDE →</text><text x="-145" y="0">← LEG SIDE</text></g>
                   <g id="markers-group" aria-label="Fielding positions"></g>
                 </svg>
               </div>
-              <div class="svg-map-caption"><span>SVG field map</span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
+              <span id="pitch-measure" class="sr-only">18.0 m</span>
+              <div class="svg-map-caption"><span class="depth-legend"><span><i class="depth-dot depth-dot--short"></i>Short</span><span><i class="depth-dot depth-dot--mid"></i>Mid</span><span><i class="depth-dot depth-dot--deep"></i>Deep</span></span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
             </div>
 
             <div class="position-list-header">

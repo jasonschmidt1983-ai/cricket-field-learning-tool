@@ -224,3 +224,25 @@ body.high-contrast .svg-field .marker-dot--close { fill: #ff3333; }
 body.high-contrast .svg-field .marker-dot--infield { fill: #ffff00; }
 body.high-contrast .svg-field .marker-dot--outfield { fill: #00ffff; }
 @media (max-width: 560px) { .field-tools { align-items: stretch; } .field-tool, .field-tool-select { flex: 1 1 auto; } .svg-field { padding: 8px; } .svg-map-caption { flex-direction: column; gap: 3px; } .svg-field .marker-label { font-size: 8px; } }
+
+/* Clock and depth guide treatment from the latest reference */
+.svg-field { background: #0b1329; border: 1px solid #334155; box-shadow: 0 12px 30px rgba(0,0,0,.28); }
+.svg-outer-grass { fill: #0f3f22; }
+.svg-boundary { fill: #14532d; stroke: #fff; stroke-width: 2.5; }
+.svg-rope { stroke: rgba(255,255,255,.9); stroke-width: 2; stroke-dasharray: 6 4; }
+.svg-inner-ring { stroke: rgba(255,255,255,.55); stroke-width: 2; stroke-dasharray: 8 6; }
+.svg-close-ring { stroke: rgba(255,255,255,.28); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.svg-pitch { fill: #b45309; stroke: #fff; stroke-width: .75; }
+.svg-crease { stroke: #fff; stroke-width: 2.5; }
+.svg-batter-label { fill: #fff; font-size: 9px; font-weight: 800; letter-spacing: .04em; pointer-events: none; }
+.svg-clock { fill: rgba(255,255,255,.68); font-size: 12px; font-weight: 800; pointer-events: none; }
+.svg-orientation { fill: rgba(255,255,255,.32); font-size: 14px; font-weight: 900; letter-spacing: .03em; }
+.svg-map-caption { color: rgba(255,255,255,.74); }
+.depth-legend { display: inline-flex; flex-wrap: wrap; gap: 10px; }
+.depth-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.depth-dot { width: 9px; height: 9px; display: inline-block; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); }
+.depth-dot--short { background: #ef4444; }
+.depth-dot--mid { background: #38bdf8; }
+.depth-dot--deep { background: #fbbf24; }
+body.high-contrast .svg-outer-grass { fill: #000a00; }
+body.high-contrast .svg-clock, body.high-contrast .svg-orientation { fill: #fff; }

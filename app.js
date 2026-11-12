@@ -37,7 +37,7 @@ const els = {
 function visiblePositions() { return positions.filter((position) => state.filter === 'all' || position.zone === state.filter); }
 function announce(message) { els.live.textContent = ''; window.setTimeout(() => { els.live.textContent = message; }, 30); }
 function speak(text) { if (!state.speech || !('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.rate = 0.92; window.speechSynthesis.speak(utterance); }
-function getCoordinates(position) { let angle = position.angle; if (!state.rightHanded) angle = (360 - angle) % 360; const radians = angle * Math.PI / 180; return { x: position.dist * Math.sin(radians), y: 20 + position.dist * Math.cos(radians) }; }
+function getCoordinates(position) { let angle = (position.angle + 180) % 360; if (!state.rightHanded) angle = (360 - angle) % 360; const radians = angle * Math.PI / 180; return { x: position.dist * Math.sin(radians), y: -position.dist * Math.cos(radians) }; }
 function sideText(position) { if (position.side === 'Straight' || position.side === 'Behind') return position.side; if (state.rightHanded) return `${position.side} side`; return `${position.side === 'Off' ? 'Leg' : 'Off'} side`; }
 function positionText(index) { const position = positions[index]; return `${position.name}. ${position.desc} ${position.tactics}`; }
 
