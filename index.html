@@ -74,9 +74,9 @@
             </div>
             <p class="format-help">Build and share a field</p>
           </div>
-          <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false" aria-label="Turn spoken feedback on">
+          <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false">
             <span class="icon-button__icon" aria-hidden="true">◖</span>
-            <span class="icon-button__label">Voice off</span>
+            <span class="icon-button__label">Voice</span><span class="icon-button__state" aria-hidden="true">off</span>
           </button>
         </header>
 
@@ -105,9 +105,11 @@
               <label class="field-tool-select">Depth <select id="zone-filter" aria-label="Filter positions by field depth"><option value="all">All depths</option><option value="close">Short · close catching</option><option value="infield">Mid · infield</option><option value="outfield">Deep · boundary</option></select></label>
             </div>
 
+            <p id="map-help" class="sr-only">On a phone with VoiceOver or TalkBack, drag one finger slowly around the map to hear where each position sits. Double-tap to choose it.</p>
+            <a class="skip-link skip-link--inline" href="#position-index">Skip the map and go to the position list</a>
             <div class="field-map field-map--blind svg-field" aria-label="Interactive cricket ground clock map">
               <div class="svg-wrapper">
-                <svg id="cricket-svg" viewBox="-250 -250 500 500" role="group" aria-label="Cricket ground clock. Batter at centre. 12 is bowler, 6 is wicket-keeper. Use Tab or arrow keys to move between positions.">
+                <svg id="cricket-svg" viewBox="-250 -250 500 500" role="group" aria-describedby="map-help" aria-label="Cricket ground clock. Batter at centre. 12 is bowler, 6 is wicket-keeper. Use Tab or arrow keys to move between positions.">
                   <g aria-hidden="true">
                   <ellipse class="svg-outer-grass" cx="0" cy="0" rx="240" ry="240" />
                   <ellipse class="svg-boundary" cx="0" cy="0" rx="225" ry="225" />
@@ -129,7 +131,7 @@
                             <div class="svg-map-caption"><span class="depth-legend"><span><i class="depth-dot depth-dot--short"></i>Short</span><span><i class="depth-dot depth-dot--mid"></i>Mid</span><span><i class="depth-dot depth-dot--deep"></i>Deep</span></span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
             </div>
 
-            <div class="position-list-header">
+            <div class="position-list-header" id="position-index" tabindex="-1">
               <div>
                 <p class="section-label">POSITION INDEX</p>
                 <p id="position-list-hint" class="section-hint">Every label is a large, keyboard-friendly button.</p>

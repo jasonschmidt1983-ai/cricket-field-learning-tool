@@ -48,7 +48,7 @@ const state = {
 const $ = (selector) => document.querySelector(selector);
 const els = {
   markersGroup: $('#markers-group'), list: $('#position-list'), title: $('#position-title'), description: $('#position-description'), cue: $('#position-cue'), number: $('#position-number'), progress: $('#progress-label'), live: $('#live-region'),
-  speechToggle: $('#speech-toggle'), speechLabel: $('#speech-toggle .icon-button__label'), speakButton: $('#speak-button'), speakLabel: $('#speak-label'), previous: $('#previous-button'), next: $('#next-button'),
+  speechToggle: $('#speech-toggle'), speechLabel: $('#speech-toggle .icon-button__state'), speakButton: $('#speak-button'), speakLabel: $('#speak-label'), previous: $('#previous-button'), next: $('#next-button'),
   tabs: { guide: $('#guide-tab'), quiz: $('#quiz-tab'), coach: $('#coach-tab') }, panels: { guide: $('#guide-panel'), quiz: $('#quiz-panel'), coach: $('#coach-builder') },
   quizNumber: $('#quiz-number'), quizQuestion: $('#quiz-question'), quizScope: $('#quiz-scope'), quizOptions: $('#quiz-options'), quizFeedback: $('#quiz-feedback'), quizSpeak: $('#quiz-speak-button'), nextQuiz: $('#next-quiz-button'), restartQuiz: $('#restart-quiz-button'),
   coachStatus: $('#coach-status-label'), handButton: $('#toggle-hand'), contrastButton: $('#toggle-contrast'), zoneFilter: $('#zone-filter'), orientationChip: $('#orientation-chip'), offLabel: $('#svg-off-label'), legLabel: $('#svg-leg-label'),
@@ -116,7 +116,8 @@ function renderMarkers() {
     group.dataset.index = index;
     const label = createSvgElement('text', { x, y: y + 17, class: 'marker-label', 'text-anchor': 'middle', 'aria-hidden': 'true' });
     label.textContent = position.name;
-    group.append(createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), label);
+    // Invisible larger circle: easier to find by touch, including VoiceOver / TalkBack explore-by-touch.
+    group.append(createSvgElement('circle', { cx: x, cy: y, r: 17, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), label);
     group.addEventListener('click', () => activate(index, 'marker'));
     group.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(index, 'marker'); }
@@ -138,7 +139,7 @@ function renderPositionList() {
       return `<button class="position-list__button position-list__button--toggle ${on ? 'position-list__button--in' : ''}" type="button" data-position="${index}" ${fixed ? 'aria-disabled="true"' : `aria-pressed="${on}"`} aria-label="${position.name}${fixed ? ', always in the field' : ''}"><span class="position-list__number" aria-hidden="true">${on ? '✓' : '+'}</span><span class="position-list__name">${position.name}</span></button>`;
     }
     const active = index === state.selected;
-    return `<button class="position-list__button ${active ? 'position-list__button--active' : ''}" type="button" data-position="${index}" aria-label="Learn about ${position.name}" ${active ? 'aria-current="true"' : ''}><span class="position-list__number">${String(index + 1).padStart(2, '0')}</span><span class="position-list__name">${position.name}</span></button>`;
+    return `<button class="position-list__button ${active ? 'position-list__button--active' : ''}" type="button" data-position="${index}" ${active ? 'aria-current="true"' : ''}><span class="position-list__number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><span class="position-list__name">${position.name}</span></button>`;
   }).join('');
   els.list.querySelectorAll('[data-position]').forEach((button) => button.addEventListener('click', () => activate(Number(button.dataset.position), 'list')));
 }
@@ -328,7 +329,7 @@ function readHash() {
 }
 
 // ---------- Speech and shortcuts ----------
-function toggleSpeech() { state.speech = !state.speech; els.speechToggle.setAttribute('aria-pressed', String(state.speech)); els.speechToggle.setAttribute('aria-label', state.speech ? 'Turn spoken feedback off' : 'Turn spoken feedback on'); els.speechLabel.textContent = state.speech ? 'Voice on' : 'Voice off'; els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this'; announce(state.speech ? 'Spoken feedback on. If you use a screen reader, you may hear things twice.' : 'Spoken feedback off.'); if (!state.speech && 'speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function toggleSpeech() { state.speech = !state.speech; els.speechToggle.setAttribute('aria-pressed', String(state.speech)); els.speechLabel.textContent = state.speech ? 'on' : 'off'; els.speakLabel.textContent = state.speech ? 'Read this position aloud' : 'Turn on voice to hear this'; announce(state.speech ? 'Spoken feedback on. If you use a screen reader, you may hear things twice.' : 'Spoken feedback off.'); if (!state.speech && 'speechSynthesis' in window) window.speechSynthesis.cancel(); }
 function setShortcuts(on, quiet = false) { state.shortcuts = on; writeStore(SHORTCUT_KEY, on); els.shortcutToggle.setAttribute('aria-pressed', String(on)); els.shortcutToggle.textContent = on ? 'Single-letter shortcuts: on' : 'Single-letter shortcuts: off'; if (!quiet) announce(on ? 'Single-letter shortcuts on. R replays, M mutes, G guide, Q quiz, C coach. Turn these off if you use a screen reader.' : 'Single-letter shortcuts off. Alt plus Shift plus the letter still works.'); }
 
 // ---------- Events ----------
