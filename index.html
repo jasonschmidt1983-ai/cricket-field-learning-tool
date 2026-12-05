@@ -10,7 +10,7 @@
   </head>
   <body>
     <header class="branding-header">
-      <a href="/" aria-label="Blind Cricket ACT Learning Tool Home">
+      <a href="./" aria-label="Blind Cricket ACT Learning Tool Home">
         <img src="./assets/logo.png" alt="Blind Cricket ACT official logo" />
       </a>
     </header>
@@ -51,8 +51,10 @@
         <div class="shortcut-card">
           <p class="eyebrow">KEYBOARD SHORTCUTS</p>
           <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd><span>move through guide</span></div>
-          <div class="shortcut-row"><kbd>R</kbd><span>replay audio</span></div>
-          <div class="shortcut-row"><kbd>M</kbd><span>mute / unmute</span></div>
+          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd><span>replay audio</span></div>
+          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>M</kbd><span>mute / unmute</span></div>
+          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>G</kbd><kbd>Q</kbd><kbd>C</kbd><span>guide, quiz, coach</span></div>
+          <p class="shortcut-note">Works alongside screen readers. Single letters can be turned on from the field tools.</p>
         </div>
 
         <p class="sidebar-footer">Designed for cricket players who learn through listening, touch, and clear spatial language.</p>
@@ -65,16 +67,16 @@
             <p class="topbar-meta">No account needed · Learn at your pace</p>
           </div>
           <div class="format-control">
-            <p class="format-control__label">FIELD FORMAT</p>
-            <div class="format-switch" role="radiogroup" aria-label="Choose cricket format">
-              <button id="conventional-format" class="format-option" type="button" role="radio" aria-checked="false">Conventional</button>
-              <button id="blind-format" class="format-option format-option--active" type="button" role="radio" aria-checked="true">Blind / NCIC</button>
+            <p class="format-control__label" id="view-label">VIEW</p>
+            <div class="format-switch" role="radiogroup" aria-labelledby="view-label">
+              <button id="learn-view" class="format-option format-option--active" type="button" role="radio" aria-checked="true">Learn</button>
+              <button id="coach-view" class="format-option" type="button" role="radio" aria-checked="false" tabindex="-1">Coach’s field</button>
             </div>
-            <p id="format-help" class="format-help">NCIC BLV field markings</p>
+            <p class="format-help">Build and share a field</p>
           </div>
-          <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false" aria-label="Turn spoken feedback on">
+          <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false">
             <span class="icon-button__icon" aria-hidden="true">◖</span>
-            <span class="icon-button__label">Voice off</span>
+            <span class="icon-button__label">Voice</span><span class="icon-button__state" aria-hidden="true">off</span>
           </button>
         </header>
 
@@ -89,23 +91,26 @@
             <div class="field-header">
               <div>
                 <p class="section-label">THE FIELD MAP</p>
-                <p id="field-hint" class="section-hint">NCIC BLV layout. Batter is at the bottom. Bowler is at the top.</p>
+                <p id="field-hint" class="section-hint">Batter is in the centre. Bowler is at 12 o’clock, keeper at 6.</p>
               </div>
               <div class="field-header__chips">
-                <span id="format-chip" class="format-chip"><span class="format-chip__dot"></span>18 m inner circle · B1 ring 4.5 m</span>
-                <span id="orientation-chip" class="orientation-chip"><span class="orientation-chip__dot"></span>North = bowler · east = off side</span>
+                                <span id="orientation-chip" class="orientation-chip"><span class="orientation-chip__dot"></span>12 = bowler · 3 = off side, 9 = leg side</span>
               </div>
             </div>
 
             <div class="field-tools" role="toolbar" aria-label="Field map controls">
               <button id="toggle-hand" class="field-tool" type="button" aria-pressed="false">Batter: right-handed</button>
               <button id="toggle-contrast" class="field-tool" type="button" aria-pressed="false">High contrast</button>
+              <button id="shortcut-toggle" class="field-tool" type="button" aria-pressed="false">Single-letter shortcuts: off</button>
               <label class="field-tool-select">Depth <select id="zone-filter" aria-label="Filter positions by field depth"><option value="all">All depths</option><option value="close">Short · close catching</option><option value="infield">Mid · infield</option><option value="outfield">Deep · boundary</option></select></label>
             </div>
 
-            <div class="field-map svg-field" aria-label="Interactive cricket ground clock map">
+            <p id="map-help" class="sr-only">On a phone with VoiceOver or TalkBack, drag one finger slowly around the map to hear where each position sits. Double-tap to choose it.</p>
+            <a class="skip-link skip-link--inline" href="#position-index">Skip the map and go to the position list</a>
+            <div class="field-map field-map--blind svg-field" aria-label="Interactive cricket ground clock map">
               <div class="svg-wrapper">
-                <svg id="cricket-svg" viewBox="-250 -250 500 500" role="img" aria-label="Cricket ground clock. Batter at centre. 12 is bowler, 6 is wicket-keeper. Use Tab or arrow keys to move between positions.">
+                <svg id="cricket-svg" viewBox="-250 -250 500 500" role="group" aria-describedby="map-help" aria-label="Cricket ground clock. Batter at centre. 12 is bowler, 6 is wicket-keeper. Use Tab or arrow keys to move between positions.">
+                  <g aria-hidden="true">
                   <ellipse class="svg-outer-grass" cx="0" cy="0" rx="240" ry="240" />
                   <ellipse class="svg-boundary" cx="0" cy="0" rx="225" ry="225" />
                   <ellipse class="svg-rope" cx="0" cy="0" rx="215" ry="215" />
@@ -118,29 +123,30 @@
                   <circle class="svg-wicket" cx="0" cy="0" r="3.5" />
                   <text class="svg-batter-label" x="0" y="-8" text-anchor="middle">BATTER</text>
                   <g class="svg-clock" text-anchor="middle" dominant-baseline="middle"><text x="0" y="-230">12 · BOWLER</text><text x="115" y="-200">1</text><text x="200" y="-115">2</text><text x="232" y="0">3</text><text x="200" y="115">4</text><text x="115" y="200">5</text><text x="0" y="232">6 · KEEPER</text><text x="-115" y="200">7</text><text x="-200" y="115">8</text><text x="-232" y="0">9</text><text x="-200" y="-115">10</text><text x="-115" y="-200">11</text></g>
-                  <g class="svg-orientation" text-anchor="middle"><text x="145" y="0">OFF SIDE →</text><text x="-145" y="0">← LEG SIDE</text></g>
+                  <g class="svg-orientation" text-anchor="middle"><text id="svg-off-label" x="145" y="0">OFF SIDE →</text><text id="svg-leg-label" x="-145" y="0">← LEG SIDE</text></g>
+                  </g>
                   <g id="markers-group" aria-label="Fielding positions"></g>
                 </svg>
               </div>
-              <span id="pitch-measure" class="sr-only">18.0 m</span>
-              <div class="svg-map-caption"><span class="depth-legend"><span><i class="depth-dot depth-dot--short"></i>Short</span><span><i class="depth-dot depth-dot--mid"></i>Mid</span><span><i class="depth-dot depth-dot--deep"></i>Deep</span></span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
+                            <div class="svg-map-caption"><span class="depth-legend"><span><i class="depth-dot depth-dot--short"></i>Short</span><span><i class="depth-dot depth-dot--mid"></i>Mid</span><span><i class="depth-dot depth-dot--deep"></i>Deep</span></span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
             </div>
 
-            <div class="position-list-header">
+            <div class="position-list-header" id="position-index" tabindex="-1">
               <div>
                 <p class="section-label">POSITION INDEX</p>
-                <p class="section-hint">Every label is a large, keyboard-friendly button.</p>
+                <p id="position-list-hint" class="section-hint">Every label is a large, keyboard-friendly button.</p>
               </div>
-              <span id="position-count" class="count-badge">13 positions</span>
+              <span id="position-count" class="count-badge">23 positions</span>
             </div>
             <div id="position-list" class="position-list" aria-label="Text list of fielding positions"></div>
           </div>
 
           <aside class="coach-panel" aria-label="Learning coach">
-            <div class="coach-panel__topline"><span class="coach-status"><span class="coach-status__dot"></span><span id="coach-status-label">READY TO EXPLORE</span></span><span id="progress-label">1 / 13</span></div>
+            <div class="coach-panel__topline"><span class="coach-status"><span class="coach-status__dot"></span><span id="coach-status-label">READY TO EXPLORE</span></span><span id="progress-label">1 / 23</span></div>
             <div class="mode-tabs" role="tablist" aria-label="Learning mode">
               <button id="guide-tab" class="mode-tab mode-tab--active" type="button" role="tab" aria-selected="true" aria-controls="guide-panel">GUIDE</button>
-              <button id="quiz-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="quiz-panel">QUIZ</button>
+              <button id="quiz-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="quiz-panel" tabindex="-1">QUIZ</button>
+              <button id="coach-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="coach-builder" tabindex="-1">COACH</button>
             </div>
 
             <section id="guide-panel" class="coach-panel__body" role="tabpanel" aria-labelledby="guide-tab">
@@ -149,7 +155,7 @@
                 <h2 id="position-title">Wicket-keeper</h2>
                 <p id="position-description" class="coach-card__description">Behind the batter, directly in line with the stumps. The keeper receives the ball after it passes the batter.</p>
                 <div class="spatial-callout"><span class="spatial-callout__icon" aria-hidden="true">◎</span><div><p class="spatial-callout__label">SPATIAL CUE</p><p id="position-cue">Directly behind the batter, closest to the stumps.</p></div></div>
-                <button id="speak-button" class="speak-button" type="button"><span aria-hidden="true">◖</span><span id="speak-label">Read this position aloud</span><kbd>R</kbd></button>
+                <button id="speak-button" class="speak-button" type="button"><span aria-hidden="true">◖</span><span id="speak-label">Read this position aloud</span><kbd aria-hidden="true">Alt+Shift+R</kbd></button>
               </div>
               <div class="coach-controls">
                 <button id="previous-button" class="secondary-button" type="button"><span aria-hidden="true">←</span> Previous</button>
@@ -162,13 +168,52 @@
               <div class="coach-card coach-card--quiz">
                 <p class="coach-card__eyebrow">CHECK YOUR MAP <span id="quiz-number">01</span></p>
                 <h2 id="quiz-question">Which position is directly behind the batter?</h2>
-                <p class="coach-card__description">Choose the best answer. You’ll get a clear cue after every try.</p>
+                <p id="quiz-scope" class="coach-card__description">Choose the best answer. You’ll get a clear cue after every try.</p>
                 <div id="quiz-options" class="quiz-options" role="group" aria-label="Quiz answers"></div>
                 <div id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite" hidden></div>
-                <button id="quiz-speak-button" class="speak-button speak-button--light" type="button" hidden><span aria-hidden="true">◖</span><span>Replay quiz feedback</span><kbd>R</kbd></button>
+                <button id="quiz-speak-button" class="speak-button speak-button--light" type="button" hidden><span aria-hidden="true">◖</span><span>Replay quiz feedback</span><kbd aria-hidden="true">Alt+Shift+R</kbd></button>
               </div>
               <div class="coach-controls"><button id="next-quiz-button" class="primary-button" type="button" hidden>Next question <span aria-hidden="true">→</span></button><button id="restart-quiz-button" class="secondary-button" type="button">Restart quiz</button></div>
               <button id="return-guide-button" class="text-button" type="button">Return to guided learning</button>
+            </section>
+
+            <section id="coach-builder" class="coach-panel__body" role="tabpanel" aria-labelledby="coach-tab" hidden>
+              <div class="coach-card coach-card--builder">
+                <p class="coach-card__eyebrow">COACH’S FIELD <span id="field-count" class="count-badge">0 / 9 fielders</span></p>
+                <h2>Set your field</h2>
+                <p class="coach-card__description">Wicket-keeper and bowler are always in. Add up to 9 fielders from the map or the position index, or start from a preset.</p>
+                <label class="builder-field" for="field-name">Field name
+                  <input id="field-name" type="text" autocomplete="off" placeholder="e.g. Spin from the river end" maxlength="60" />
+                </label>
+                <label class="builder-field" for="field-preset">Start from a preset
+                  <select id="field-preset">
+                    <option value="">Choose a preset…</option>
+                    <option value="new-ball">New-ball attack</option>
+                    <option value="spin">Spin attack</option>
+                    <option value="one-day">Defensive one-day</option>
+                    <option value="boundary">Boundary riders</option>
+                  </select>
+                </label>
+                <label class="builder-check"><input id="only-my-field" type="checkbox" /> Show only my field on the map</label>
+                <p class="spatial-callout__label">YOUR FIELD, CLOCKWISE FROM THE KEEPER</p>
+                <ol id="field-summary" class="field-summary"></ol>
+              </div>
+              <div class="coach-controls">
+                <button id="hear-field" class="primary-button" type="button">Hear this field</button>
+                <button id="quiz-field" class="secondary-button" type="button">Quiz me on it</button>
+              </div>
+              <div class="coach-controls">
+                <button id="save-field" class="secondary-button" type="button">Save</button>
+                <button id="share-field" class="secondary-button" type="button">Copy share link</button>
+                <button id="download-field" class="secondary-button" type="button">Download as text</button>
+              </div>
+              <div id="share-output" class="share-output" hidden>
+                <label for="share-link">Share link</label>
+                <input id="share-link" type="text" readonly />
+              </div>
+              <p class="spatial-callout__label saved-fields__label">SAVED ON THIS DEVICE</p>
+              <ul id="saved-fields" class="saved-fields"></ul>
+              <button id="clear-field" class="text-button" type="button">Clear field and start again</button>
             </section>
 
             <div class="coach-tip"><span class="coach-tip__mark" aria-hidden="true">i</span><p><strong>Learning tip</strong><br />Say the position name, then imagine the pitch as your clock face.</p></div>
