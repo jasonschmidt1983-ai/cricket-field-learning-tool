@@ -9,81 +9,22 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="branding-header">
-      <a href="./" aria-label="Blind Cricket ACT Learning Tool Home">
-        <img src="./assets/logo.png" alt="Blind Cricket ACT official logo" />
-      </a>
-    </header>
     <a class="skip-link" href="#main-content">Skip to learning area</a>
+    <header class="app-header">
+      <a class="app-header__brand" href="./">
+        <img src="./assets/logo.png" alt="Blind Cricket ACT" width="40" height="40" />
+        <span class="app-header__name"><span class="brand-name">FIELD / MAP</span><span class="brand-subtitle">cricket learning tool</span></span>
+      </a>
+      <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false">
+        <span class="icon-button__icon" aria-hidden="true">◖</span>
+        <span class="icon-button__label">Voice</span><span class="icon-button__state" aria-hidden="true">off</span>
+      </button>
+    </header>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Learning context">
-        <div class="brand-lockup">
-          <div class="brand-mark" aria-hidden="true">
-            <span class="brand-mark__cross"></span>
-            <span class="brand-mark__dot"></span>
-          </div>
-          <div>
-            <p class="brand-name">FIELD / MAP</p>
-            <p class="brand-subtitle">cricket learning tool</p>
-          </div>
-        </div>
-
-        <div class="sidebar-note">
-          <p class="eyebrow">AUDIO + TEXT</p>
-          <p>Build the field in your head, one position at a time.</p>
-        </div>
-
-        <div class="session-rail" role="list" aria-label="Learning steps">
-          <div class="rail-step rail-step--active" data-rail="0" role="listitem">
-            <span class="rail-step__number">01</span>
-            <span class="rail-step__copy"><strong>Orient</strong><small>Find the pitch</small></span>
-          </div>
-          <div class="rail-step" data-rail="1" role="listitem">
-            <span class="rail-step__number">02</span>
-            <span class="rail-step__copy"><strong>Explore</strong><small>Walk the positions</small></span>
-          </div>
-          <div class="rail-step" data-rail="2" role="listitem">
-            <span class="rail-step__number">03</span>
-            <span class="rail-step__copy"><strong>Recall</strong><small>Try the quiz</small></span>
-          </div>
-        </div>
-
-        <div class="shortcut-card">
-          <p class="eyebrow">KEYBOARD SHORTCUTS</p>
-          <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd><span>move through guide</span></div>
-          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd><span>replay audio</span></div>
-          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>M</kbd><span>mute / unmute</span></div>
-          <div class="shortcut-row"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>G</kbd><kbd>Q</kbd><kbd>C</kbd><span>guide, quiz, coach</span></div>
-          <p class="shortcut-note">Works alongside screen readers. Single letters can be turned on from the field tools.</p>
-        </div>
-
-        <p class="sidebar-footer">Designed for cricket players who learn through listening, touch, and clear spatial language.</p>
-      </aside>
-
       <main id="main-content" class="main-content">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">SESSION 01 <span class="eyebrow-dot"></span> FIELD POSITIONS</p>
-            <p class="topbar-meta">No account needed · Learn at your pace</p>
-          </div>
-          <div class="format-control">
-            <p class="format-control__label" id="view-label">VIEW</p>
-            <div class="format-switch" role="radiogroup" aria-labelledby="view-label">
-              <button id="learn-view" class="format-option format-option--active" type="button" role="radio" aria-checked="true">Learn</button>
-              <button id="coach-view" class="format-option" type="button" role="radio" aria-checked="false" tabindex="-1">Coach’s field</button>
-            </div>
-            <p class="format-help">Build and share a field</p>
-          </div>
-          <button id="speech-toggle" class="icon-button" type="button" aria-pressed="false">
-            <span class="icon-button__icon" aria-hidden="true">◖</span>
-            <span class="icon-button__label">Voice</span><span class="icon-button__state" aria-hidden="true">off</span>
-          </button>
-        </header>
-
         <section class="intro-block" aria-labelledby="page-title">
-          <div class="intro-kicker"><span class="intro-kicker__line"></span><span>START WITH THE PITCH</span></div>
-          <h1 id="page-title">Know where<br /><em>the field starts.</em></h1>
-          <p class="intro-copy">Use the pitch as your anchor. Select a position on the map or let the coach guide you around the field.</p>
+          <h1 id="page-title">Know where <em>the field starts.</em></h1>
+          <p class="intro-copy">Use the pitch as your anchor. Pick a position on the map, follow the guide, test yourself in the quiz, or build a field as a coach.</p>
         </section>
 
         <section class="learning-layout" aria-label="Cricket field learning area">
@@ -101,7 +42,6 @@
             <div class="field-tools" role="toolbar" aria-label="Field map controls">
               <button id="toggle-hand" class="field-tool" type="button" aria-pressed="false">Batter: right-handed</button>
               <button id="toggle-contrast" class="field-tool" type="button" aria-pressed="false">High contrast</button>
-              <button id="shortcut-toggle" class="field-tool" type="button" aria-pressed="false">Single-letter shortcuts: off</button>
               <label class="field-tool-select">Depth <select id="zone-filter" aria-label="Filter positions by field depth"><option value="all">All depths</option><option value="close">Short · close catching</option><option value="infield">Mid · infield</option><option value="outfield">Deep · boundary</option></select></label>
             </div>
 
@@ -115,7 +55,7 @@
                   <ellipse class="svg-boundary" cx="0" cy="0" rx="225" ry="225" />
                   <ellipse class="svg-rope" cx="0" cy="0" rx="215" ry="215" />
                   <ellipse class="svg-inner-ring" cx="0" cy="0" rx="130" ry="130" />
-                  <circle class="svg-close-ring" cx="0" cy="0" r="60" />
+                  <circle class="svg-close-ring" cx="0" cy="0" r="100" />
                   <rect class="svg-pitch" x="-12" y="-85" width="24" height="110" rx="3" />
                   <line class="svg-crease" x1="-12" y1="-85" x2="12" y2="-85" />
                   <line class="svg-crease" x1="-12" y1="0" x2="12" y2="0" />
@@ -131,14 +71,6 @@
                             <div class="svg-map-caption"><span class="depth-legend"><span><i class="depth-dot depth-dot--short"></i>Short</span><span><i class="depth-dot depth-dot--mid"></i>Mid</span><span><i class="depth-dot depth-dot--deep"></i>Deep</span></span><span>Keyboard: Tab, Enter, Arrow keys</span></div>
             </div>
 
-            <div class="position-list-header" id="position-index" tabindex="-1">
-              <div>
-                <p class="section-label">POSITION INDEX</p>
-                <p id="position-list-hint" class="section-hint">Every label is a large, keyboard-friendly button.</p>
-              </div>
-              <span id="position-count" class="count-badge">23 positions</span>
-            </div>
-            <div id="position-list" class="position-list" aria-label="Text list of fielding positions"></div>
           </div>
 
           <aside class="coach-panel" aria-label="Learning coach">
@@ -218,6 +150,30 @@
 
             <div class="coach-tip"><span class="coach-tip__mark" aria-hidden="true">i</span><p><strong>Learning tip</strong><br />Say the position name, then imagine the pitch as your clock face.</p></div>
           </aside>
+
+          <div class="index-column">
+            <details class="shortcuts">
+              <summary>Keyboard shortcuts</summary>
+              <div class="shortcuts__body">
+                <ul class="shortcuts__list">
+                  <li><kbd>←</kbd> <kbd>→</kbd> move through the guide</li>
+                  <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> replay audio</li>
+                  <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> voice on or off</li>
+                  <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> / <kbd>Q</kbd> / <kbd>C</kbd> guide, quiz, coach</li>
+                </ul>
+                <p class="shortcuts__note">These work alongside screen readers. Single-letter versions are off by default because screen readers use those keys.</p>
+                <button id="shortcut-toggle" class="field-tool" type="button" aria-pressed="false">Single-letter shortcuts: off</button>
+              </div>
+            </details>
+            <div class="position-list-header" id="position-index" tabindex="-1">
+              <div>
+                <p class="section-label">POSITION INDEX</p>
+                <p id="position-list-hint" class="section-hint">Every position as a button.</p>
+              </div>
+              <span id="position-count" class="count-badge">23 positions</span>
+            </div>
+            <div id="position-list" class="position-list" aria-label="Text list of fielding positions"></div>
+          </div>
         </section>
 
         <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>

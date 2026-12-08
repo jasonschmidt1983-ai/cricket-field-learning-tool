@@ -3,11 +3,12 @@
 // worked out from the same numbers that place each marker, so the words always match the map.
 // The list runs clockwise from the keeper, so the guide, the position index and keyboard travel
 // all walk around the field in the same order the coach summary reads out. Angles follow a
-// standard field: slips and leg slip sit tight to the keeper, fine leg is fine of square leg,
+// standard field (close catchers are drawn a little further out than scale so their dots don't overlap;
+// angles, and so the spoken clock cues, are unchanged): slips and leg slip sit tight to the keeper, fine leg is fine of square leg,
 // silly point and short leg sit in front of square, and the bowler marker sits on the far stumps.
 const positions = [
-  { id: 'wk', name: 'Wicket-Keeper', angle: 0, dist: 40, zone: 'close', side: 'Behind', desc: 'Stands behind the stumps with gloves on. Takes the ball after it passes the batter, and catches edges.', tactics: 'The main catching position for edges. Also finishes run-outs at the keeper’s end.' },
-  { id: 'leg-slip', name: 'Leg Slip', angle: 15, dist: 45, zone: 'close', side: 'Leg', desc: 'Next to the keeper on the leg side, mirroring first slip. Catches glances and paddle shots that deflect fine.', tactics: 'Used most against spin bowlers and for leg-side deflections.' },
+  { id: 'wk', name: 'Wicket-Keeper', label: 'Keeper', labelSide: 'above', angle: 0, dist: 58, zone: 'close', side: 'Behind', desc: 'Stands behind the stumps with gloves on. Takes the ball after it passes the batter, and catches edges.', tactics: 'The main catching position for edges. Also finishes run-outs at the keeper’s end.' },
+  { id: 'leg-slip', name: 'Leg Slip', labelSide: 'leg', angle: 15, dist: 74, zone: 'close', side: 'Leg', desc: 'Next to the keeper on the leg side, mirroring first slip. Catches glances and paddle shots that deflect fine.', tactics: 'Used most against spin bowlers and for leg-side deflections.' },
   { id: 'fine-leg', name: 'Fine Leg', angle: 30, dist: 195, zone: 'outfield', side: 'Leg', desc: 'Deep on the boundary behind square on the leg side, fine of square leg. Stops glances and hooks reaching the rope.', tactics: 'Covers the fine leg boundary; a busy spot for top-edged hooks.' },
   { id: 'square-leg', name: 'Square Leg', angle: 90, dist: 120, zone: 'infield', side: 'Leg', desc: 'Square of the batter on the leg side, level with the crease. Stops sweeps, pulls and glances off the hips.', tactics: 'Saves singles and catches square shots hit in the air.' },
   { id: 'deep-square-leg', name: 'Deep Square Leg', angle: 90, dist: 200, zone: 'outfield', side: 'Leg', desc: 'On the leg-side boundary, square of the batter. Catches top-edged hooks and sweeps.', tactics: 'Boundary cover for the square leg region.' },
@@ -19,16 +20,16 @@ const positions = [
   { id: 'bowler', name: 'Bowler', angle: 180, dist: 85, zone: 'infield', side: 'Straight', desc: 'Bowls from the far stumps, then fields straight returns in the follow-through.', tactics: 'Takes caught-and-bowled chances and backs up the stumps for run-outs.' },
   { id: 'mid-off', name: 'Mid-Off', angle: 195, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of the wicket on the off side, wide of the bowler. Stops straight drives.', tactics: 'Saves straight singles and backs up run-outs at the bowler’s end.' },
   { id: 'long-off', name: 'Long-Off', angle: 195, dist: 200, zone: 'outfield', side: 'Off', desc: 'Straight down the ground on the off-side boundary. Catches lofted straight hits over the bowler.', tactics: 'Boundary cover for big straight shots to the off side.' },
-  { id: 'extra-cover', name: 'Extra Cover', angle: 215, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of square on the off side, between cover and mid-off. Cuts off firm drives.', tactics: 'Plugs the gap between cover and mid-off.' },
+  { id: 'extra-cover', name: 'Extra Cover', labelSide: 'above', labelNudge: 8, angle: 215, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of square on the off side, between cover and mid-off. Cuts off firm drives.', tactics: 'Plugs the gap between cover and mid-off.' },
   { id: 'cover', name: 'Cover', angle: 235, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of square on the off side, between extra cover and point. Fields drives through the covers.', tactics: 'Stops the cover drive and creates run-out chances.' },
   { id: 'deep-cover', name: 'Deep Cover', angle: 235, dist: 200, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary in the covers. Stops lofted drives reaching the rope.', tactics: 'Boundary sweeper for the cover region.' },
   { id: 'silly-point', name: 'Silly Point', angle: 250, dist: 35, zone: 'close', side: 'Off', desc: 'Very close to the batter on the off side, in front of square, wearing a helmet. Catches bat-pad deflections.', tactics: 'Close catching against spin bowling; needs fast reflexes.' },
   { id: 'point', name: 'Point', angle: 270, dist: 120, zone: 'infield', side: 'Off', desc: 'Square of the batter on the off side, level with the crease. Stops square cuts and back-foot punches.', tactics: 'Usually a sharp fielder; saves quick singles.' },
   { id: 'deep-point', name: 'Deep Point', angle: 270, dist: 200, zone: 'outfield', side: 'Off', desc: 'On the off-side boundary, square of the batter. Stops square cuts reaching the rope.', tactics: 'Boundary cover for the point region.' },
-  { id: 'gully', name: 'Gully', angle: 298, dist: 58, zone: 'close', side: 'Off', desc: 'Behind square on the off side, between the slips and point. Catches deflections from cuts and defensive shots.', tactics: 'Catches airborne edges that fly between slips and point.' },
+  { id: 'gully', name: 'Gully', labelSide: 'off', angle: 298, dist: 80, zone: 'close', side: 'Off', desc: 'Behind square on the off side, between the slips and point. Catches deflections from cuts and defensive shots.', tactics: 'Catches airborne edges that fly between slips and point.' },
   { id: 'third-man', name: 'Third Man', angle: 315, dist: 195, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary behind square on the off side, behind the slips and gully. Stops edges and guided shots reaching the rope.', tactics: 'Saves boundaries from fine edges and late cuts.' },
-  { id: 'slip2', name: '2nd Slip', angle: 328, dist: 54, zone: 'close', side: 'Off', desc: 'Next to first slip, a little wider from the keeper. Catches thicker edges.', tactics: 'Attacking catching position, used most with a new ball.' },
-  { id: 'slip1', name: '1st Slip', angle: 342, dist: 48, zone: 'close', side: 'Off', desc: 'Next to the keeper on the off side, first in the slip cordon. Catches fine edges off the bat.', tactics: 'Catches fast edges nicked off the outside edge.' }
+  { id: 'slip2', name: '2nd Slip', labelSide: 'off', angle: 328, dist: 80, zone: 'close', side: 'Off', desc: 'Next to first slip, a little wider from the keeper. Catches thicker edges.', tactics: 'Attacking catching position, used most with a new ball.' },
+  { id: 'slip1', name: '1st Slip', labelNudge: -8, angle: 342, dist: 68, zone: 'close', side: 'Off', desc: 'Next to the keeper on the off side, first in the slip cordon. Catches fine edges off the bat.', tactics: 'Catches fast edges nicked off the outside edge.' }
 ];
 
 // Coach's field: keeper and bowler are always in; the coach places up to 9 more.
@@ -55,8 +56,7 @@ const els = {
   speechToggle: $('#speech-toggle'), speechLabel: $('#speech-toggle .icon-button__state'), speakButton: $('#speak-button'), speakLabel: $('#speak-label'), previous: $('#previous-button'), next: $('#next-button'),
   tabs: { guide: $('#guide-tab'), quiz: $('#quiz-tab'), coach: $('#coach-tab') }, panels: { guide: $('#guide-panel'), quiz: $('#quiz-panel'), coach: $('#coach-builder') },
   quizNumber: $('#quiz-number'), quizQuestion: $('#quiz-question'), quizScope: $('#quiz-scope'), quizOptions: $('#quiz-options'), quizFeedback: $('#quiz-feedback'), quizSpeak: $('#quiz-speak-button'), nextQuiz: $('#next-quiz-button'), restartQuiz: $('#restart-quiz-button'),
-  coachStatus: $('#coach-status-label'), handButton: $('#toggle-hand'), contrastButton: $('#toggle-contrast'), zoneFilter: $('#zone-filter'), orientationChip: $('#orientation-chip'), offLabel: $('#svg-off-label'), legLabel: $('#svg-leg-label'),
-  modeSwitch: { learn: $('#learn-view'), coach: $('#coach-view') }, positionCount: $('#position-count'), listHint: $('#position-list-hint'),
+  coachStatus: $('#coach-status-label'), handButton: $('#toggle-hand'), contrastButton: $('#toggle-contrast'), zoneFilter: $('#zone-filter'), orientationChip: $('#orientation-chip'), offLabel: $('#svg-off-label'), legLabel: $('#svg-leg-label'), positionCount: $('#position-count'), listHint: $('#position-list-hint'),
   fieldNameInput: $('#field-name'), presetSelect: $('#field-preset'), fieldCount: $('#field-count'), fieldSummary: $('#field-summary'), onlyMine: $('#only-my-field'),
   hearField: $('#hear-field'), quizField: $('#quiz-field'), saveField: $('#save-field'), shareField: $('#share-field'), downloadField: $('#download-field'), clearField: $('#clear-field'),
   shareOutput: $('#share-output'), shareLink: $('#share-link'), savedList: $('#saved-fields'), shortcutToggle: $('#shortcut-toggle')
@@ -118,8 +118,20 @@ function renderMarkers() {
     if (!coach && index === state.selected) attrs['aria-current'] = 'true';
     const group = createSvgElement('g', attrs);
     group.dataset.index = index;
-    const label = createSvgElement('text', { x, y: y + 17, class: 'marker-label', 'text-anchor': 'middle', 'aria-hidden': 'true' });
-    label.textContent = position.name;
+    // Map label placement. labelSide: 'above', 'off' (towards the off side) or 'leg' (towards the
+    // leg side); off and leg mirror for a left-hander. Default is below the dot. `label` is a
+    // shorter map name where space is tight; the full name is still read out.
+    const offIsRight = state.rightHanded;
+    // labelNudge shifts a centred label towards the off side (negative = towards leg).
+    const nudge = (position.labelNudge || 0) * (offIsRight ? 1 : -1);
+    let labelAttrs = { x: x + nudge, y: y + 20, 'text-anchor': 'middle' };
+    if (position.labelSide === 'above') labelAttrs = { x: x + nudge, y: y - 14, 'text-anchor': 'middle' };
+    if (position.labelSide === 'off' || position.labelSide === 'leg') {
+      const right = (position.labelSide === 'off') === offIsRight;
+      labelAttrs = { x: right ? x + 14 : x - 14, y: y + 4, 'text-anchor': right ? 'start' : 'end' };
+    }
+    const label = createSvgElement('text', { ...labelAttrs, class: 'marker-label', 'aria-hidden': 'true' });
+    label.textContent = position.label || position.name;
     // Invisible larger circle: easier to find by touch, including VoiceOver / TalkBack explore-by-touch.
     group.append(createSvgElement('circle', { cx: x, cy: y, r: 20, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), label);
     group.addEventListener('click', () => activate(index, 'marker'));
@@ -135,7 +147,7 @@ function renderMarkers() {
 function renderPositionList() {
   const visible = visiblePositions(); const coach = state.mode === 'coach';
   els.positionCount.textContent = `${visible.length} positions`;
-  els.listHint.textContent = coach ? 'Press a position to add it to, or remove it from, your field.' : 'Every label is a large, keyboard-friendly button.';
+  els.listHint.textContent = coach ? 'Press a position to add it to, or remove it from, your field.' : 'Every position as a button. Press one to hear about it.';
   els.list.innerHTML = visible.map((position) => {
     const index = positions.indexOf(position);
     if (coach) {
@@ -150,8 +162,10 @@ function renderPositionList() {
 
 function renderOrientation() {
   const offRight = state.rightHanded;
-  els.offLabel.setAttribute('x', offRight ? 145 : -145); els.offLabel.textContent = offRight ? 'OFF SIDE →' : '← OFF SIDE';
-  els.legLabel.setAttribute('x', offRight ? -145 : 145); els.legLabel.textContent = offRight ? '← LEG SIDE' : 'LEG SIDE →';
+  // Side labels sit in the top corners, clear of the fielders.
+  const place = (el, right) => { el.setAttribute('x', right ? 244 : -244); el.setAttribute('y', -236); el.setAttribute('text-anchor', right ? 'end' : 'start'); };
+  place(els.offLabel, offRight); els.offLabel.textContent = offRight ? 'OFF SIDE →' : '← OFF SIDE';
+  place(els.legLabel, !offRight); els.legLabel.textContent = offRight ? '← LEG SIDE' : 'LEG SIDE →';
   els.orientationChip.innerHTML = `<span class="orientation-chip__dot"></span>12 = bowler · ${offRight ? '3 = off side, 9 = leg side' : '3 = leg side, 9 = off side'}`;
 }
 
@@ -203,8 +217,6 @@ function setMode(mode, quiet = false) {
   state.mode = mode;
   Object.entries(els.tabs).forEach(([key, tab]) => { const on = key === mode; tab.classList.toggle('mode-tab--active', on); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; els.panels[key].hidden = !on; });
   const coach = mode === 'coach';
-  els.modeSwitch.learn.classList.toggle('format-option--active', !coach); els.modeSwitch.learn.setAttribute('aria-checked', String(!coach)); els.modeSwitch.learn.tabIndex = coach ? -1 : 0;
-  els.modeSwitch.coach.classList.toggle('format-option--active', coach); els.modeSwitch.coach.setAttribute('aria-checked', String(coach)); els.modeSwitch.coach.tabIndex = coach ? 0 : -1;
   els.coachStatus.textContent = mode === 'guide' ? 'POSITION SELECTED' : mode === 'quiz' ? 'RECALL MODE' : 'BUILDING A FIELD';
   if (mode === 'quiz') { if (!state.quizPool.length) startQuiz(); else renderQuiz(); }
   els.progress.hidden = coach;
@@ -350,13 +362,6 @@ Object.entries(els.tabs).forEach(([mode, tab]) => {
     const next = order[(order.indexOf(mode) + step + order.length) % order.length]; setMode(next); els.tabs[next].focus();
   });
 });
-els.modeSwitch.learn.addEventListener('click', () => setMode('guide'));
-els.modeSwitch.coach.addEventListener('click', () => setMode('coach'));
-[els.modeSwitch.learn, els.modeSwitch.coach].forEach((radio) => radio.addEventListener('keydown', (event) => {
-  if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  event.preventDefault(); event.stopPropagation();
-  const toCoach = state.mode !== 'coach'; setMode(toCoach ? 'coach' : 'guide'); (toCoach ? els.modeSwitch.coach : els.modeSwitch.learn).focus();
-}));
 $('#exit-guide-button').addEventListener('click', () => { els.coachStatus.textContent = 'FREE EXPLORE'; els.list.querySelector('button')?.focus(); announce('Explore freely from the field map or the position index.'); });
 $('#return-guide-button').addEventListener('click', () => setMode('guide'));
 els.nextQuiz.addEventListener('click', nextQuiz);
