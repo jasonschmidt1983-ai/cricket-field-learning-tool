@@ -1,30 +1,34 @@
 // Position data. `angle` is measured from the batter, clockwise, with 0 = straight behind (keeper)
 // and 180 = straight down the pitch (bowler), for a right-handed batter. Clock-face cues are
 // worked out from the same numbers that place each marker, so the words always match the map.
+// The list runs clockwise from the keeper, so the guide, the position index and keyboard travel
+// all walk around the field in the same order the coach summary reads out. Angles follow a
+// standard field: slips and leg slip sit tight to the keeper, fine leg is fine of square leg,
+// silly point and short leg sit in front of square, and the bowler marker sits on the far stumps.
 const positions = [
-  { id: 'wk', name: 'Wicket-Keeper', angle: 0, dist: 40, zone: 'close', side: 'Behind', desc: 'Stands directly behind the stumps with gloves to take deliveries and edges from the batter.', tactics: 'Primary catching position for edges and run-outs.' },
-  { id: 'slip1', name: '1st Slip', angle: 335, dist: 45, zone: 'close', side: 'Off', desc: 'Stands just outside the wicket-keeper on the off side for fine edged shots.', tactics: 'Catches fast edges nicked off the outside edge of the bat.' },
-  { id: 'slip2', name: '2nd Slip', angle: 320, dist: 50, zone: 'close', side: 'Off', desc: 'Next to 1st slip, covering thicker edges moving quickly off-side.', tactics: 'An attacking position used extensively with new balls and fast bowlers.' },
-  { id: 'gully', name: 'Gully', angle: 295, dist: 70, zone: 'close', side: 'Off', desc: 'Positioned behind square on the off side to catch flying edges off cuts and drives.', tactics: 'Catches airborne deflections between the slips and point.' },
-  { id: 'leg-slip', name: 'Leg Slip', angle: 25, dist: 45, zone: 'close', side: 'Leg', desc: 'Stands behind square on the leg side, directly mirroring first slip.', tactics: 'Catches glances and paddle sweeps off spinners and fast leg-side deliveries.' },
-  { id: 'silly-point', name: 'Silly Point', angle: 260, dist: 35, zone: 'close', side: 'Off', desc: 'Extremely close to the batter on the off side, wearing a protective helmet.', tactics: 'Catches bat-pad deflections off spin bowling.' },
-  { id: 'short-leg', name: 'Short Leg', angle: 100, dist: 35, zone: 'close', side: 'Leg', desc: 'Extremely close to the batter on the leg side, wearing a protective helmet.', tactics: 'Catches inside-edge bat-pads from defensive shots against spinners and bouncers.' },
-  { id: 'point', name: 'Point', angle: 270, dist: 120, zone: 'infield', side: 'Off', desc: 'Square of the batter on the off side. Usually the most agile fielder.', tactics: 'Stops square cuts, back-foot punches, and saves quick singles.' },
-  { id: 'cover', name: 'Cover', angle: 235, dist: 120, zone: 'infield', side: 'Off', desc: 'Forward of square on the off side. Protects the batter’s favourite driving arc.', tactics: 'Fields drives through the covers and orchestrates run-outs.' },
-  { id: 'extra-cover', name: 'Extra Cover', angle: 215, dist: 120, zone: 'infield', side: 'Off', desc: 'Positioned between cover and mid-off on the off side.', tactics: 'Intercepts firm lofted and grounded drives.' },
-  { id: 'mid-off', name: 'Mid-Off', angle: 195, dist: 120, zone: 'infield', side: 'Off', desc: 'Straight on the off side, near the bowler’s end.', tactics: 'Stops straight drives and back-foot punches straight down the ground.' },
-  { id: 'bowler', name: 'Bowler', angle: 180, dist: 75, zone: 'infield', side: 'Straight', desc: 'Delivers the ball from the opposite stumps and fields straight returns.', tactics: 'Fields caught-and-bowled chances and backs up stumps for run-outs.' },
-  { id: 'mid-on', name: 'Mid-On', angle: 165, dist: 120, zone: 'infield', side: 'Leg', desc: 'Straight on the leg side, adjacent to the bowler’s end.', tactics: 'Prevents straight on-drives and pushes to long-on.' },
-  { id: 'mid-wicket', name: 'Mid-Wicket', angle: 125, dist: 120, zone: 'infield', side: 'Leg', desc: 'Forward of square on the leg side. Catches pull shots and on-drives.', tactics: 'A crucial position to stop high-scoring pull and flick shots.' },
-  { id: 'square-leg', name: 'Square Leg', angle: 90, dist: 120, zone: 'infield', side: 'Leg', desc: 'Square of the batter on the leg side.', tactics: 'Catches square sweeps, pulls, and glances off the hips.' },
-  { id: 'third-man', name: 'Third Man', angle: 315, dist: 195, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary behind square on the off side.', tactics: 'Saves boundaries from edges, cuts, and guided steers down to the rope.' },
-  { id: 'deep-point', name: 'Deep Point', angle: 270, dist: 200, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary directly square of the wicket on the off side.', tactics: 'Prevents boundaries from aggressive square-cut strokes.' },
-  { id: 'deep-cover', name: 'Deep Cover', angle: 235, dist: 200, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary covers, preventing lofted drives from reaching the boundary.', tactics: 'A boundary sweeper in limited-overs cricket.' },
-  { id: 'long-off', name: 'Long-Off', angle: 195, dist: 200, zone: 'outfield', side: 'Off', desc: 'Straight down the ground on the off-side boundary.', tactics: 'Catches big straight lofted hits over the bowler’s head.' },
-  { id: 'long-on', name: 'Long-On', angle: 165, dist: 200, zone: 'outfield', side: 'Leg', desc: 'Straight down the ground on the leg-side boundary.', tactics: 'Catches straight six-hitting attempts to the on-side.' },
-  { id: 'deep-mid-wicket', name: 'Deep Mid-Wicket', angle: 125, dist: 200, zone: 'outfield', side: 'Leg', desc: 'Deep boundary on the leg side where big slog sweeps and pull shots land.', tactics: 'A high-traffic boundary catching zone in modern white-ball cricket.' },
-  { id: 'deep-square-leg', name: 'Deep Square Leg', angle: 90, dist: 200, zone: 'outfield', side: 'Leg', desc: 'Directly on the leg-side boundary square of the batter.', tactics: 'Catches top-edged hooks and sweeps.' },
-  { id: 'fine-leg', name: 'Fine Leg', angle: 40, dist: 195, zone: 'outfield', side: 'Leg', desc: 'Deep boundary behind square on the leg side.', tactics: 'Patrols glances, hooks, and misdirected deliveries down leg side.' }
+  { id: 'wk', name: 'Wicket-Keeper', angle: 0, dist: 40, zone: 'close', side: 'Behind', desc: 'Stands behind the stumps with gloves on. Takes the ball after it passes the batter, and catches edges.', tactics: 'The main catching position for edges. Also finishes run-outs at the keeper’s end.' },
+  { id: 'leg-slip', name: 'Leg Slip', angle: 15, dist: 45, zone: 'close', side: 'Leg', desc: 'Next to the keeper on the leg side, mirroring first slip. Catches glances and paddle shots that deflect fine.', tactics: 'Used most against spin bowlers and for leg-side deflections.' },
+  { id: 'fine-leg', name: 'Fine Leg', angle: 30, dist: 195, zone: 'outfield', side: 'Leg', desc: 'Deep on the boundary behind square on the leg side, fine of square leg. Stops glances and hooks reaching the rope.', tactics: 'Covers the fine leg boundary; a busy spot for top-edged hooks.' },
+  { id: 'square-leg', name: 'Square Leg', angle: 90, dist: 120, zone: 'infield', side: 'Leg', desc: 'Square of the batter on the leg side, level with the crease. Stops sweeps, pulls and glances off the hips.', tactics: 'Saves singles and catches square shots hit in the air.' },
+  { id: 'deep-square-leg', name: 'Deep Square Leg', angle: 90, dist: 200, zone: 'outfield', side: 'Leg', desc: 'On the leg-side boundary, square of the batter. Catches top-edged hooks and sweeps.', tactics: 'Boundary cover for the square leg region.' },
+  { id: 'short-leg', name: 'Short Leg', angle: 110, dist: 35, zone: 'close', side: 'Leg', desc: 'Very close to the batter on the leg side, in front of square, wearing a helmet. Catches bat-pad deflections.', tactics: 'Close catching against spin and short bowling; needs fast reflexes.' },
+  { id: 'mid-wicket', name: 'Mid-Wicket', angle: 125, dist: 120, zone: 'infield', side: 'Leg', desc: 'In front of square on the leg side, between square leg and mid-on. Stops pulls, flicks and on-drives.', tactics: 'A busy run-saving spot; cuts off the pull shot.' },
+  { id: 'deep-mid-wicket', name: 'Deep Mid-Wicket', angle: 125, dist: 200, zone: 'outfield', side: 'Leg', desc: 'Deep on the leg-side boundary where pull shots and slog sweeps land.', tactics: 'A common boundary catching zone in short-format cricket.' },
+  { id: 'mid-on', name: 'Mid-On', angle: 165, dist: 120, zone: 'infield', side: 'Leg', desc: 'In front of the wicket on the leg side, wide of the bowler. Stops straight on-drives.', tactics: 'Saves straight singles and backs up run-outs at the bowler’s end.' },
+  { id: 'long-on', name: 'Long-On', angle: 165, dist: 200, zone: 'outfield', side: 'Leg', desc: 'Straight down the ground on the leg-side boundary. Catches lofted straight hits.', tactics: 'Boundary cover for big straight shots to the leg side.' },
+  { id: 'bowler', name: 'Bowler', angle: 180, dist: 85, zone: 'infield', side: 'Straight', desc: 'Bowls from the far stumps, then fields straight returns in the follow-through.', tactics: 'Takes caught-and-bowled chances and backs up the stumps for run-outs.' },
+  { id: 'mid-off', name: 'Mid-Off', angle: 195, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of the wicket on the off side, wide of the bowler. Stops straight drives.', tactics: 'Saves straight singles and backs up run-outs at the bowler’s end.' },
+  { id: 'long-off', name: 'Long-Off', angle: 195, dist: 200, zone: 'outfield', side: 'Off', desc: 'Straight down the ground on the off-side boundary. Catches lofted straight hits over the bowler.', tactics: 'Boundary cover for big straight shots to the off side.' },
+  { id: 'extra-cover', name: 'Extra Cover', angle: 215, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of square on the off side, between cover and mid-off. Cuts off firm drives.', tactics: 'Plugs the gap between cover and mid-off.' },
+  { id: 'cover', name: 'Cover', angle: 235, dist: 120, zone: 'infield', side: 'Off', desc: 'In front of square on the off side, between extra cover and point. Fields drives through the covers.', tactics: 'Stops the cover drive and creates run-out chances.' },
+  { id: 'deep-cover', name: 'Deep Cover', angle: 235, dist: 200, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary in the covers. Stops lofted drives reaching the rope.', tactics: 'Boundary sweeper for the cover region.' },
+  { id: 'silly-point', name: 'Silly Point', angle: 250, dist: 35, zone: 'close', side: 'Off', desc: 'Very close to the batter on the off side, in front of square, wearing a helmet. Catches bat-pad deflections.', tactics: 'Close catching against spin bowling; needs fast reflexes.' },
+  { id: 'point', name: 'Point', angle: 270, dist: 120, zone: 'infield', side: 'Off', desc: 'Square of the batter on the off side, level with the crease. Stops square cuts and back-foot punches.', tactics: 'Usually a sharp fielder; saves quick singles.' },
+  { id: 'deep-point', name: 'Deep Point', angle: 270, dist: 200, zone: 'outfield', side: 'Off', desc: 'On the off-side boundary, square of the batter. Stops square cuts reaching the rope.', tactics: 'Boundary cover for the point region.' },
+  { id: 'gully', name: 'Gully', angle: 298, dist: 58, zone: 'close', side: 'Off', desc: 'Behind square on the off side, between the slips and point. Catches deflections from cuts and defensive shots.', tactics: 'Catches airborne edges that fly between slips and point.' },
+  { id: 'third-man', name: 'Third Man', angle: 315, dist: 195, zone: 'outfield', side: 'Off', desc: 'Deep on the boundary behind square on the off side, behind the slips and gully. Stops edges and guided shots reaching the rope.', tactics: 'Saves boundaries from fine edges and late cuts.' },
+  { id: 'slip2', name: '2nd Slip', angle: 328, dist: 54, zone: 'close', side: 'Off', desc: 'Next to first slip, a little wider from the keeper. Catches thicker edges.', tactics: 'Attacking catching position, used most with a new ball.' },
+  { id: 'slip1', name: '1st Slip', angle: 342, dist: 48, zone: 'close', side: 'Off', desc: 'Next to the keeper on the off side, first in the slip cordon. Catches fine edges off the bat.', tactics: 'Catches fast edges nicked off the outside edge.' }
 ];
 
 // Coach's field: keeper and bowler are always in; the coach places up to 9 more.
@@ -117,7 +121,7 @@ function renderMarkers() {
     const label = createSvgElement('text', { x, y: y + 17, class: 'marker-label', 'text-anchor': 'middle', 'aria-hidden': 'true' });
     label.textContent = position.name;
     // Invisible larger circle: easier to find by touch, including VoiceOver / TalkBack explore-by-touch.
-    group.append(createSvgElement('circle', { cx: x, cy: y, r: 17, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), label);
+    group.append(createSvgElement('circle', { cx: x, cy: y, r: 20, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${position.zone}` }), label);
     group.addEventListener('click', () => activate(index, 'marker'));
     group.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(index, 'marker'); }
@@ -220,7 +224,8 @@ function renderQuiz() {
   const correct = state.quizPool[state.quizIndex]; const position = positions[correct];
   els.quizNumber.textContent = `${String(state.quizIndex + 1).padStart(2, '0')} / ${state.quizPool.length}`;
   els.quizScope.textContent = `Quizzing on ${state.quizLabel}, for a ${batterText()}.`;
-  els.quizQuestion.textContent = `Which position is at ${clockText(position)}, on the ${sideText(position).toLowerCase()}, with ${depthText(position).toLowerCase()}?`;
+  const sidePhrase = position.side === 'Behind' ? 'directly behind the batter' : position.side === 'Straight' ? 'straight down the pitch' : `on the ${sideText(position).toLowerCase()}`;
+  els.quizQuestion.textContent = `Which position is at ${clockText(position)}, ${sidePhrase}, with ${depthText(position).toLowerCase()}?`;
   els.quizFeedback.hidden = true; els.quizSpeak.hidden = true; els.nextQuiz.hidden = true; state.quizAnswered = false;
   els.quizOptions.innerHTML = createQuizOptions(correct).map((index) => `<button class="quiz-option" type="button" data-answer="${index}">${positions[index].name}</button>`).join('');
   els.quizOptions.querySelectorAll('[data-answer]').forEach((button) => button.addEventListener('click', () => answerQuiz(Number(button.dataset.answer), correct)));
