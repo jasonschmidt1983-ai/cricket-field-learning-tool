@@ -42,6 +42,7 @@
             <div class="field-tools" role="toolbar" aria-label="Field map controls">
               <button id="toggle-hand" class="field-tool" type="button" aria-pressed="false">Batter: right-handed</button>
               <button id="toggle-contrast" class="field-tool" type="button" aria-pressed="false">High contrast</button>
+              <button id="toggle-zoom" class="field-tool" type="button" aria-pressed="false">Zoom in on close catchers</button>
               <label class="field-tool-select">Depth <select id="zone-filter" aria-label="Filter positions by field depth"><option value="all">All depths</option><option value="close">Short · close catching</option><option value="infield">Mid · infield</option><option value="outfield">Deep · boundary</option></select></label>
             </div>
 
@@ -113,7 +114,7 @@
               <div class="coach-card coach-card--builder">
                 <p class="coach-card__eyebrow">COACH’S FIELD <span id="field-count" class="count-badge">0 / 9 fielders</span></p>
                 <h2>Set your field</h2>
-                <p class="coach-card__description">Wicket-keeper and bowler are always in. Add up to 9 fielders from the map or the position index, or start from a preset.</p>
+                <p class="coach-card__description">Wicket-keeper and bowler are always in. Add up to 9 fielders from the map or the position index, or start from a preset. Then move any fielder to where you want them.</p>
                 <label class="builder-field" for="field-name">Field name
                   <input id="field-name" type="text" autocomplete="off" placeholder="e.g. Spin from the river end" maxlength="60" />
                 </label>
@@ -127,6 +128,21 @@
                   </select>
                 </label>
                 <label class="builder-check"><input id="only-my-field" type="checkbox" /> Show only my field on the map</label>
+                <fieldset class="move-fielder">
+                  <legend>Move a fielder</legend>
+                  <p class="move-fielder__hint">Drag a fielder on the map, or pick one here and move it by clock direction and depth. Each button moves half an hour or one step deeper or closer.</p>
+                  <label class="builder-field" for="move-select">Fielder
+                    <select id="move-select"></select>
+                  </label>
+                  <p id="move-status" class="move-fielder__status"></p>
+                  <div class="move-fielder__grid">
+                    <button class="secondary-button" type="button" data-move="anti">Anticlockwise</button>
+                    <button class="secondary-button" type="button" data-move="clock">Clockwise</button>
+                    <button class="secondary-button" type="button" data-move="closer">Closer</button>
+                    <button class="secondary-button" type="button" data-move="deeper">Deeper</button>
+                  </div>
+                  <button id="move-reset" class="text-button" type="button">Put back in its standard position</button>
+                </fieldset>
                 <p class="spatial-callout__label">YOUR FIELD, CLOCKWISE FROM THE KEEPER</p>
                 <ol id="field-summary" class="field-summary"></ol>
               </div>

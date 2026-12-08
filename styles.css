@@ -362,3 +362,22 @@ body.high-contrast .shortcuts__list kbd { background: #000; color: #fff; border-
 .coach-panel { grid-area: panel; align-self: start; }
 .index-column { grid-area: index; }
 @media (max-width: 900px) { .learning-layout { grid-template-areas: "field" "panel" "index"; grid-template-rows: auto; } }
+
+/* Coach's field: moving fielders */
+.svg-field .field-marker--draggable { cursor: grab; touch-action: none; }
+.svg-field .field-marker--dragging { cursor: grabbing; }
+.svg-field .field-marker--moved .marker-dot { stroke: var(--amber); stroke-width: 3px; }
+.move-fielder { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 10px; margin: 16px 0 14px; }
+.move-fielder legend { font-weight: 800; font-size: 14px; padding: 0 6px; }
+.move-fielder__hint { font-size: 12px; color: var(--ink-soft); margin: 0 0 4px; }
+.move-fielder__status { font-size: 13px; font-weight: 600; margin: 6px 0 8px; min-height: 1.3em; }
+.move-fielder__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.move-fielder__grid .secondary-button { min-height: 44px; }
+.move-fielder .text-button { margin-top: 8px; }
+body.high-contrast .move-fielder { border-color: #fff; }
+body.high-contrast .svg-field .field-marker--moved .marker-dot { stroke: #ffff00; }
+/* Zoomed view: keep text a sensible size (everything doubles when zoomed) */
+#cricket-svg.is-zoomed .marker-label { font-size: 7px; stroke-width: 2px; }
+#cricket-svg.is-zoomed .svg-orientation { font-size: 8px; }
+#cricket-svg.is-zoomed .svg-batter-label { font-size: 6px; }
+#cricket-svg.is-zoomed .marker-hit { r: 11px; }
