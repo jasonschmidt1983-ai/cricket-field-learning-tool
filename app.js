@@ -1,3 +1,5 @@
+import { movementInstruction, cleanNames } from "./coach-core.mjs";
+
 // Position data. `angle` is measured from the batter, clockwise, with 0 = straight behind (keeper)
 // and 180 = straight down the pitch (bowler), for a right-handed batter. Clock-face cues are
 // worked out from the same numbers that place each marker, so the words always match the map.
@@ -48,7 +50,7 @@ const state = {
   selected: 0, mode: 'guide', speech: false, rightHanded: true, filter: 'all',
   quizIndex: 0, quizAnswered: false, score: 0, quizPool: [], quizLabel: 'all positions',
   field: new Set(), fieldName: '', onlyMyField: false, shortcuts: true,
-  custom: {}, quizFromField: false, zoom: false
+  custom: {}, quizFromField: false, zoom: false, names: Object.create(null), change: null, undo: null, playerView: false
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -81,7 +83,12 @@ function sideOf(position) {
   const a = c.angle; if (a < 8 || a > 352) return 'Behind'; if (Math.abs(a - 180) < 8) return 'Straight';
   return a < 180 ? 'Leg' : 'Off';
 }
-function nameOf(position) { return customOf(position) ? `${position.name} (moved)` : position.name; }
+function nameOf(position) {
+  const custom = customOf(position);
+  if (!custom) return position.name;
+  const standard = positions.find(p => p.angle === custom.angle && p.dist === custom.dist && !isFixed(p));
+  return standard ? standard.name : `Custom position (from ${position.name})`;
+}
 function toScreen(angle) { let a = (angle + 180) % 360; if (!state.rightHanded) a = (360 - a) % 360; return a; }
 function fromScreen(screen) { let a = ((screen % 360) + 360) % 360; if (!state.rightHanded) a = (360 - a) % 360; return Math.round((a - 180 + 360) % 360); }
 function screenAngle(position) { return toScreen(angleOf(position)); }
@@ -96,6 +103,79 @@ function sideText(position) { const side = sideOf(position); return side === 'St
 function depthText(position) { const zone = zoneOf(position); return zone === 'close' ? 'Short depth, close catching' : zone === 'infield' ? 'Mid depth, inside the inner circle' : 'Deep depth, near the boundary'; }
 function positionText(index) { const position = positions[index]; return `${position.name}. ${clockText(position)}, ${sideText(position).toLowerCase()}. ${depthText(position)}. ${position.desc} ${position.tactics}`; }
 function batterText() { return `${state.rightHanded ? 'right' : 'left'}-handed batter`; }
+
+// ---------- Coach communication ----------
+function playerName(position) { return state.names[position.id] || position.name; }
+function snapshotPosition(position) {
+  const angle = screenAngle(position), dist = distOf(position);
+  const standard = positions.find(p => toScreen(p.angle) === angle && p.dist === dist);
+  return { angle, dist, depth: depthText(position).toLowerCase(), position: standard?.name || '' };
+}
+function snapshotField() { return { ids: [...state.field], name: state.fieldName, custom: structuredClone(state.custom), names: { ...state.names }, rightHanded: state.rightHanded }; }
+function beginFieldEdit() { state.undo = snapshotField(); state.change = null; $('#coach-note').value = ''; $('#instruction-copy').hidden = true; }
+function recordMovement(position, before) {
+  const after = snapshotPosition(position);
+  if (before.angle === after.angle && before.dist === after.dist) return;
+  state.change = { id: position.id, before, after };
+}
+function changeInstruction() {
+  if (!state.change) return '';
+  return movementInstruction(playerName(positions[byId(state.change.id)]), state.change.before, state.change.after, $('#coach-note').value);
+}
+function renderCommunication() {
+  const picker = $('#assignment-position'); const previous = picker.value;
+  const assigned = clockwiseFromKeeper(fieldIndices()).map(i => positions[i]);
+  picker.replaceChildren(...assigned.map(p => new Option(p.name, p.id)));
+  if (assigned.some(p => p.id === previous)) picker.value = previous;
+  $('#assignment-name').value = state.names[picker.value] || '';
+  $('#change-text').textContent = changeInstruction() || 'Move a fielder to generate an instruction.';
+  $('#hear-change').disabled = $('#copy-change').disabled = !state.change;
+  $('#undo-field').disabled = !state.undo;
+  $('#move-to-position-button').disabled = !state.field.size;
+}
+function drawChange() {
+  const old = $('#movement-overlay'); if (old) old.remove();
+  if (state.mode !== 'coach' || !state.change || state.playerView) return;
+  const point = p => ({ x:p.dist*Math.sin(p.angle*Math.PI/180), y:-p.dist*Math.cos(p.angle*Math.PI/180) });
+  const a = point(state.change.before), b = point(state.change.after);
+  const g = createSvgElement('g', { id:'movement-overlay', 'aria-hidden':'true', 'pointer-events':'none' });
+  g.append(createSvgElement('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#facc15','stroke-width':3,'stroke-dasharray':'5 3'}),createSvgElement('circle',{cx:a.x,cy:a.y,r:9,fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'3 3'}));
+  els.markersGroup.prepend(g);
+}
+function setPlayerView(on) {
+  state.playerView = on;
+  if (on) { state.filter = 'all'; els.zoneFilter.value = 'all'; }
+  els.handButton.disabled = on;
+  $('#player-view-toggle').setAttribute('aria-pressed', String(on));
+  $('#player-view-toggle').textContent = on ? 'Return to Coach’s box' : 'Open player view';
+  $('#coach-builder').classList.toggle('player-view', on);
+  renderCoach(); renderField();
+  announce(on ? 'Player view. Explore or hear your team’s field. Editing is hidden.' : 'Coach’s box. Field editing enabled.');
+}
+function moveToNamedPosition() {
+  const p = positions[byId(els.moveSelect.value)], target = positions[byId($('#move-to-position').value)];
+  if (!p || !target || isFixed(p) || isFixed(target)) { say('Choose a fielder and a target position.'); return; }
+  if (fieldIndices().some(i => positions[i].id !== p.id && angleOf(positions[i]) === target.angle && distOf(positions[i]) === target.dist)) { say('Another player is already at that position. Use the directional controls to move nearby.'); return; }
+  const before = snapshotPosition(p);
+  if (before.angle === toScreen(target.angle) && before.dist === target.dist) { say('That player is already there.'); return; }
+  beginFieldEdit(); state.custom[p.id] = { angle:target.angle, dist:target.dist }; recordMovement(p,before);
+  els.presetSelect.value = ''; renderCoach(); renderField(); say(changeInstruction());
+}
+function restoreField() {
+  if (!state.undo) return;
+  const old = state.undo; state.undo = null; state.change = null;
+  applyHand(old.rightHanded); loadField(old.ids, old.name, 'Last field change undone.', old.custom, old.names);
+}
+function applyHand(right) {
+  state.rightHanded = right !== false;
+  els.handButton.textContent = `Batter: ${state.rightHanded ? 'right' : 'left'}-handed`;
+  els.handButton.setAttribute('aria-pressed', String(!state.rightHanded));
+}
+async function copyInstruction() {
+  const text = changeInstruction(); if (!text) return;
+  try { await navigator.clipboard.writeText(text); announce('Fielding instruction copied.'); }
+  catch { const input = $('#instruction-copy'); input.hidden = false; input.value = text; input.focus(); input.select(); announce('Select and copy the instruction from the text box.'); }
+}
 
 // ---------- Announcements and speech ----------
 function announce(message) { els.live.textContent = ''; window.setTimeout(() => { els.live.textContent = message; }, 30); }
@@ -112,8 +192,8 @@ function isFixed(position) { return FIXED_IDS.includes(position.id); }
 function inField(position) { return isFixed(position) || state.field.has(position.id); }
 function visiblePositions() {
   return positions.filter((position) => {
-    if (state.filter !== 'all' && position.zone !== state.filter) return false;
-    if (state.mode === 'coach' && state.onlyMyField && !inField(position)) return false;
+    if (state.filter !== 'all' && zoneOf(position) !== state.filter && !(state.mode === 'coach' && isFixed(position))) return false;
+    if (state.mode === 'coach' && (state.onlyMyField || state.playerView) && !inField(position)) return false;
     return true;
   });
 }
@@ -121,8 +201,9 @@ function visiblePositions() {
 function markerLabel(position, index) {
   const base = `${nameOf(position)}. ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.`;
   if (state.mode !== 'coach') return base;
-  if (isFixed(position)) return `${base} Always in the field.`;
-  return `${base} ${inField(position) ? 'In your field. Press to remove. Drag to move, or use Move a fielder.' : 'Not in your field. Press to add.'}`;
+  if (state.playerView) return `${playerName(position)}. ${base}`;
+  if (isFixed(position)) return `${playerName(position)}. ${base} Always in the field.`;
+  return `${playerName(position)}. ${base} ${inField(position) ? 'In your field. Press to select. Drag to move, or use Move a fielder. Remove using the position index.' : 'Not in your field. Press to add.'}`;
 }
 
 function renderMarkers() {
@@ -139,7 +220,7 @@ function renderMarkers() {
     if (moved) classes.push('field-marker--moved');
     if (coach && inField(position) && !isFixed(position)) classes.push('field-marker--draggable');
     const attrs = { class: classes.join(' '), tabindex: '0', role: 'button', 'aria-label': markerLabel(position, index) };
-    if (coach && !isFixed(position)) attrs['aria-pressed'] = String(inField(position));
+    if (coach && !state.playerView && !isFixed(position)) attrs['aria-label'] = markerLabel(position, index);
     if (!coach && index === state.selected) attrs['aria-current'] = 'true';
     const group = createSvgElement('g', attrs);
     group.dataset.index = index;
@@ -157,11 +238,11 @@ function renderMarkers() {
       labelAttrs = { x: right ? x + 14 : x - 14, y: y + 4, 'text-anchor': right ? 'start' : 'end' };
     }
     const label = createSvgElement('text', { ...labelAttrs, class: 'marker-label', 'aria-hidden': 'true' });
-    label.textContent = position.label || position.name;
+    label.textContent = coach && state.names[position.id] ? state.names[position.id].slice(0,18) : coach && customOf(position) ? nameOf(position) : position.label || position.name;
     // Invisible larger circle: easier to find by touch, including VoiceOver / TalkBack explore-by-touch.
     group.append(createSvgElement('circle', { cx: x, cy: y, r: 20, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${zoneOf(position)}` }), label);
     group.addEventListener('click', () => { if (dragState.suppressClick) { dragState.suppressClick = false; return; } activate(index, 'marker'); });
-    if (coach && inField(position) && !isFixed(position)) enableDrag(group, position);
+    if (coach && !state.playerView && inField(position) && !isFixed(position)) enableDrag(group, position);
     group.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(index, 'marker'); }
       if (['ArrowRight', 'ArrowDown'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); moveFocus(index, 1); }
@@ -185,12 +266,13 @@ function placeGroup(group, position) {
 function enableDrag(group, position) {
   group.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    dragState.active = { id: position.id, startX: event.clientX, startY: event.clientY, moved: false };
+    dragState.active = { id: position.id, startX: event.clientX, startY: event.clientY, moved: false, before: snapshotPosition(position) };
     group.setPointerCapture(event.pointerId);
   });
   group.addEventListener('pointermove', (event) => {
     const drag = dragState.active; if (!drag || drag.id !== position.id) return;
     if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+    if (!drag.moved) beginFieldEdit();
     drag.moved = true; group.classList.add('field-marker--dragging');
     const p = svgPoint(event);
     const screen = (Math.atan2(p.x, -p.y) * 180 / Math.PI + 360) % 360;
@@ -203,7 +285,7 @@ function enableDrag(group, position) {
     if (!drag.moved) return;
     dragState.suppressClick = true; window.setTimeout(() => { dragState.suppressClick = false; }, 300);
     els.presetSelect.value = ''; els.moveSelect.value = position.id;
-    renderCoach(); renderField(); say(moveText(position));
+    recordMovement(position, drag.before); renderCoach(); renderField(); say(changeInstruction() || moveText(position));
   };
   group.addEventListener('pointerup', end); group.addEventListener('pointercancel', end);
 }
@@ -217,20 +299,21 @@ function nudgeFielder(kind) {
   if (kind === 'closer') next.dist = clampDist(dist - 15);
   if (kind === 'deeper') next.dist = clampDist(dist + 15);
   if ((kind === 'closer' || kind === 'deeper') && next.dist === dist) { say(kind === 'closer' ? `${position.name} is as close as it can go.` : `${position.name} is on the boundary.`); return; }
-  state.custom[position.id] = next;
+  const before = snapshotPosition(position); beginFieldEdit();
+  state.custom[position.id] = next; recordMovement(position, before);
   const how = { clock: ' clockwise', anti: ' anticlockwise', closer: ' closer', deeper: ' deeper' }[kind];
-  renderCoach(); renderField(); say(moveText(position, how));
+  renderCoach(); renderField(); say(changeInstruction() || moveText(position, how));
 }
 function resetFielder() {
   const position = positions[byId(els.moveSelect.value)];
   if (!position || !state.custom[position.id]) { say('That fielder is already in the standard position.'); return; }
-  delete state.custom[position.id];
-  renderCoach(); renderField(); say(`${position.name} is back in the standard position, ${clockText(position)}.`);
+  const before = snapshotPosition(position); beginFieldEdit(); delete state.custom[position.id]; recordMovement(position, before);
+  renderCoach(); renderField(); say(changeInstruction());
 }
 function renderMoveSelect() {
   const current = els.moveSelect.value;
   const movable = clockwiseFromKeeper(fieldIndices()).map((index) => positions[index]).filter((position) => !isFixed(position));
-  els.moveSelect.innerHTML = movable.length ? movable.map((position) => `<option value="${position.id}">${escapeHtml(nameOf(position))}</option>`).join('') : '<option value="">No fielders placed yet</option>';
+  els.moveSelect.innerHTML = movable.length ? movable.map((position) => `<option value="${position.id}">${escapeHtml(state.names[position.id] ? playerName(position) + ' · ' + nameOf(position) : nameOf(position))}</option>`).join('') : '<option value="">No fielders placed yet</option>';
   if (movable.some((position) => position.id === current)) els.moveSelect.value = current;
   const position = positions[byId(els.moveSelect.value)];
   els.moveStatus.textContent = position ? `Now: ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.` : '';
@@ -253,9 +336,10 @@ function renderPositionList() {
   els.listHint.textContent = coach ? 'Press a position to add it to, or remove it from, your field.' : 'Every position as a button. Press one to hear about it.';
   els.list.innerHTML = visible.map((position) => {
     const index = positions.indexOf(position);
+    if (coach && state.playerView) return `<button class="position-list__button" type="button" data-position="${index}">${escapeHtml(playerName(position))} · ${escapeHtml(position.name)} · ${escapeHtml(clockText(position))}</button>`;
     if (coach) {
       const fixed = isFixed(position); const on = inField(position);
-      return `<button class="position-list__button position-list__button--toggle ${on ? 'position-list__button--in' : ''}" type="button" data-position="${index}" ${fixed ? 'aria-disabled="true"' : `aria-pressed="${on}"`} aria-label="${position.name}${fixed ? ', always in the field' : ''}"><span class="position-list__number" aria-hidden="true">${on ? '✓' : '+'}</span><span class="position-list__name">${position.name}</span></button>`;
+      return `<button class="position-list__button position-list__button--toggle ${on ? 'position-list__button--in' : ''}" type="button" data-position="${index}" ${fixed ? 'aria-disabled="true"' : `aria-pressed="${on}"`} aria-label="${escapeHtml(playerName(position))}${fixed ? ', always in the field' : ''}"><span class="position-list__number" aria-hidden="true">${on ? '✓' : '+'}</span><span class="position-list__name">${escapeHtml(playerName(position))}${state.names[position.id] ? ' · '+escapeHtml(position.name) : ''}</span></button>`;
     }
     const active = index === state.selected;
     return `<button class="position-list__button ${active ? 'position-list__button--active' : ''}" type="button" data-position="${index}" ${active ? 'aria-current="true"' : ''}><span class="position-list__number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><span class="position-list__name">${position.name}</span></button>`;
@@ -273,7 +357,7 @@ function renderOrientation() {
 }
 
 function renderField(focusFrom) {
-  renderMarkers(); renderPositionList(); renderOrientation();
+  renderMarkers(); drawChange(); renderPositionList(); renderOrientation();
   if (focusFrom) {
     const target = focusFrom === 'marker' ? els.markersGroup.querySelector(`[data-index="${state.selected}"]`) : els.list.querySelector(`[data-position="${state.selected}"]`);
     if (target) window.requestAnimationFrame(() => target.focus());
@@ -283,7 +367,14 @@ function renderField(focusFrom) {
 // One entry point for a marker or list press: select in learn mode, toggle in coach mode.
 function activate(index, from) {
   state.selected = (index + positions.length) % positions.length;
-  if (state.mode === 'coach') { toggleFielder(positions[state.selected], from); return; }
+  if (state.mode === 'coach') {
+    const p = positions[state.selected];
+    if (state.playerView) { say(`${playerName(p)}. ${nameOf(p)}, ${clockText(p)}, ${sideText(p).toLowerCase()}, ${depthText(p).toLowerCase()}.`); return; }
+    if (from === 'marker' && inField(p) && !isFixed(p)) {
+      els.moveSelect.value = p.id; renderMoveSelect(); say(`${playerName(p)} selected. ${els.moveStatus.textContent} Use Move a fielder to adjust, or remove from the position index.`); return;
+    }
+    toggleFielder(p, from); return;
+  }
   updateGuide(from); say(positionText(state.selected));
 }
 function moveFocus(fromIndex, direction) {
@@ -306,6 +397,8 @@ function updateGuide(focusFrom) {
   els.title.textContent = position.name;
   els.description.textContent = `${depthText(position)} position. ${position.desc}`;
   els.cue.textContent = `${clockText(position)} from the batter · ${sideText(position)} · ${depthText(position)} · ${position.tactics}`;
+  const nearby = positions.filter(p => p.id !== position.id && (position.side === 'Behind' || position.side === 'Straight' || p.side === position.side || p.side === 'Straight' || p.side === 'Behind')).sort((a,b) => { const q=getCoordinates(position), x=getCoordinates(a), y=getCoordinates(b); return Math.hypot(x.x-q.x,x.y-q.y)-Math.hypot(y.x-q.x,y.y-q.y); }).slice(0,3);
+  $('#related-positions').replaceChildren(...nearby.map(p => { const li=document.createElement('li'); li.textContent=movementInstruction(p.name,snapshotPosition(position),snapshotPosition(p)); return li; }));
   els.number.textContent = String(state.selected + 1).padStart(2, '0');
   els.progress.textContent = `${state.selected + 1} / ${positions.length}`;
   els.previous.disabled = state.selected === 0;
@@ -321,9 +414,9 @@ function setMode(mode, quiet = false) {
   Object.entries(els.tabs).forEach(([key, tab]) => { const on = key === mode; tab.classList.toggle('mode-tab--active', on); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; els.panels[key].hidden = !on; });
   const coach = mode === 'coach';
   els.coachStatus.textContent = mode === 'guide' ? 'POSITION SELECTED' : mode === 'quiz' ? 'RECALL MODE' : 'BUILDING A FIELD';
-  if (mode === 'quiz') { if (!state.quizPool.length) startQuiz(); else renderQuiz(); }
+  if (mode === 'quiz' && !state.quizPool.length) startQuiz();
   els.progress.hidden = coach;
-  if (coach) renderCoach();
+  els.handButton.disabled = coach && state.playerView; if (coach) renderCoach();
   renderField();
   if (!quiet) announce(mode === 'guide' ? 'Guide mode. Use the field map or Next position to explore.' : mode === 'quiz' ? `Quiz mode on ${state.quizLabel}. Choose the position that matches the question.` : `Coach’s field. Wicket-keeper and bowler are always in. Add up to ${MAX_FIELDERS} fielders from the map or the position index.`);
 }
@@ -365,16 +458,16 @@ function fieldIndices() { return positions.map((position, index) => (inField(pos
 function clockwiseFromKeeper(indices) { return [...indices].sort((a, b) => ((screenAngle(positions[a]) - 180 + 360) % 360) - ((screenAngle(positions[b]) - 180 + 360) % 360)); }
 function fieldTitle() { return state.fieldName.trim() || 'Your field'; }
 function fieldReadout() {
-  const lines = clockwiseFromKeeper(fieldIndices()).map((index) => { const position = positions[index]; return `${nameOf(position)}: ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.`; });
+  const lines = clockwiseFromKeeper(fieldIndices()).map((index) => { const position = positions[index]; return `${state.names[position.id] ? `${playerName(position)} (${nameOf(position)})` : nameOf(position)}: ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.`; });
   return { heading: `${fieldTitle()}, for a ${batterText()}. ${state.field.size} of ${MAX_FIELDERS} fielders placed, plus wicket-keeper and bowler. Going clockwise from the keeper:`, lines };
 }
 
 function toggleFielder(position, from) {
   if (isFixed(position)) { say(`${position.name} is always in the field.`); return; }
   let message;
-  if (state.field.has(position.id)) { state.field.delete(position.id); delete state.custom[position.id]; message = `${position.name} removed. ${state.field.size} of ${MAX_FIELDERS} fielders placed.`; }
+  if (state.field.has(position.id)) { beginFieldEdit(); state.field.delete(position.id); delete state.custom[position.id]; delete state.names[position.id]; message = `${position.name} removed. ${state.field.size} of ${MAX_FIELDERS} fielders placed.`; }
   else if (state.field.size >= MAX_FIELDERS) { message = `Your field is full with ${MAX_FIELDERS} fielders. Remove one before adding ${position.name}.`; }
-  else { state.field.add(position.id); message = `${position.name} added, ${clockText(position)}. ${state.field.size} of ${MAX_FIELDERS} fielders placed.`; }
+  else { beginFieldEdit(); state.field.add(position.id); message = `${position.name} added, ${clockText(position)}. ${state.field.size} of ${MAX_FIELDERS} fielders placed.`; }
   els.presetSelect.value = '';
   renderCoach(); renderField(from); say(message);
 }
@@ -384,16 +477,18 @@ function renderCoach() {
   els.fieldCount.textContent = `${count} / ${MAX_FIELDERS} fielders`;
   els.fieldCount.classList.toggle('count-badge--full', count === MAX_FIELDERS);
   const { lines } = fieldReadout();
-  els.fieldSummary.innerHTML = lines.map((line) => `<li>${line}</li>`).join('');
+  els.fieldSummary.innerHTML = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
   els.quizField.disabled = fieldIndices().length < 4;
   renderMoveSelect();
-  renderSaved();
+  renderSaved(); renderCommunication();
 }
 
-function loadField(ids, name = '', message, custom = {}) {
+function loadField(ids, name = '', message, custom = {}, names = {}) {
+  state.change = null; $('#coach-note').value = ''; $('#instruction-copy').hidden = true;
   state.field = new Set(ids.filter((id) => byId(id) >= 0 && !FIXED_IDS.includes(id)).slice(0, MAX_FIELDERS));
   state.custom = {};
   Object.entries(custom || {}).forEach(([id, c]) => { if (state.field.has(id) && Number.isFinite(c?.angle) && Number.isFinite(c?.dist)) state.custom[id] = { angle: ((Math.round(c.angle) % 360) + 360) % 360, dist: clampDist(c.dist) }; });
+  state.names = cleanNames(names, [...FIXED_IDS, ...state.field]);
   state.fieldName = name; els.fieldNameInput.value = name;
   renderCoach(); renderField(); if (message) say(message);
 }
@@ -401,6 +496,8 @@ function loadField(ids, name = '', message, custom = {}) {
 function shareUrl() {
   const params = new URLSearchParams({ field: [...state.field].map((id) => (state.custom[id] ? `${id}~${state.custom[id].angle}~${state.custom[id].dist}` : id)).join(',') });
   if (state.fieldName.trim()) params.set('name', state.fieldName.trim());
+  params.set('hand', state.rightHanded ? 'right' : 'left');
+  if ($('#share-names').checked) params.set('players', JSON.stringify(state.names));
   return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
 }
 
@@ -427,8 +524,8 @@ function renderSaved() {
   const saved = readStore(SAVED_KEY, []);
   if (!saved.length) { els.savedList.innerHTML = '<li class="saved-fields__empty">No saved fields yet. Saved fields stay on this device.</li>'; return; }
   els.savedList.innerHTML = saved.map((item, i) => `<li class="saved-fields__item"><span>${escapeHtml(item.name)} <small>${item.ids.length} fielders</small></span><span class="saved-fields__actions"><button class="field-tool" type="button" data-load="${i}" aria-label="Load ${escapeHtml(item.name)}">Load</button><button class="field-tool" type="button" data-delete="${i}" aria-label="Delete ${escapeHtml(item.name)}">Delete</button></span></li>`).join('');
-  els.savedList.querySelectorAll('[data-load]').forEach((button) => button.addEventListener('click', () => { const item = saved[Number(button.dataset.load)]; loadField(item.ids, item.name, `${item.name} loaded. ${item.ids.length} fielders placed.`, item.custom); }));
-  els.savedList.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => { const item = saved[Number(button.dataset.delete)]; writeStore(SAVED_KEY, saved.filter((_, i) => i !== Number(button.dataset.delete))); renderSaved(); els.fieldNameInput.focus(); announce(`${item.name} deleted.`); }));
+  els.savedList.querySelectorAll('[data-load]').forEach((button) => button.addEventListener('click', () => { const item = saved[Number(button.dataset.load)]; beginFieldEdit(); applyHand(item.rightHanded); loadField(item.ids, item.name, `${item.name} loaded. ${item.ids.length} fielders placed.`, item.custom, item.names); }));
+  els.savedList.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => { const item = saved[Number(button.dataset.delete)]; const ok = writeStore(SAVED_KEY, saved.filter((_, i) => i !== Number(button.dataset.delete))); renderSaved(); els.fieldNameInput.focus(); announce(ok ? `${item.name} deleted.` : 'Unable to delete the field on this device.'); }));
 }
 function escapeHtml(text) { return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -436,8 +533,8 @@ function saveField() {
   if (!state.field.size) { say('Add at least one fielder before saving.'); return; }
   const name = state.fieldName.trim() || `Field ${new Date().toLocaleDateString()}`;
   const saved = readStore(SAVED_KEY, []).filter((item) => item.name !== name);
-  saved.unshift({ name, ids: [...state.field], custom: { ...state.custom } });
-  const ok = writeStore(SAVED_KEY, saved.slice(0, 20));
+  saved.unshift({ name, ids: [...state.field], custom: structuredClone(state.custom), names: { ...state.names }, rightHanded: state.rightHanded });
+  const ok = writeStore(SAVED_KEY, saved);
   state.fieldName = name; els.fieldNameInput.value = name; renderSaved();
   say(ok ? `${name} saved on this device.` : 'This browser would not let us save. Use the share link instead.');
 }
@@ -448,7 +545,10 @@ function readHash() {
   if (ids === null) return false;
   setMode('coach', true);
   const custom = {}; const list = ids.split(',').filter(Boolean).map((entry) => { const [id, angle, dist] = entry.split('~'); if (angle !== undefined) custom[id] = { angle: Number(angle), dist: Number(dist) }; return id; });
-  loadField(list, params.get('name') || '', `Shared field opened: ${params.get('name') || 'a coach’s field'}. Use Hear this field to listen to it.`, custom);
+  let names = {}; try { names = JSON.parse(params.get('players') || '{}'); } catch {}
+  state.undo = null; applyHand(params.get('hand') !== 'left');
+  loadField(list, params.get('name') || '', `Shared field opened: ${params.get('name') || 'a coach’s field'}. Use Hear this field to listen to it.`, custom, names);
+  setPlayerView(true);
   return true;
 }
 
@@ -464,7 +564,7 @@ els.next.addEventListener('click', () => stepGuide(1));
 Object.entries(els.tabs).forEach(([mode, tab]) => {
   tab.addEventListener('click', () => setMode(mode));
   tab.addEventListener('keydown', (event) => {
-    const order = ['guide', 'quiz', 'coach']; const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const order = ['guide', 'coach', 'quiz']; const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return; event.preventDefault(); event.stopPropagation();
     const next = order[(order.indexOf(mode) + step + order.length) % order.length]; setMode(next); els.tabs[next].focus();
   });
@@ -475,12 +575,12 @@ els.nextQuiz.addEventListener('click', nextQuiz);
 els.quizSpeak.addEventListener('click', () => { if (!state.speech) toggleSpeech(); speak(els.quizFeedback.textContent); });
 els.restartQuiz.addEventListener('click', () => { startQuiz(); announce('Quiz restarted on all positions.'); });
 
-els.handButton.addEventListener('click', () => { state.rightHanded = !state.rightHanded; els.handButton.textContent = `Batter: ${state.rightHanded ? 'right' : 'left'}-handed`; els.handButton.setAttribute('aria-pressed', String(!state.rightHanded)); if (state.mode === 'guide') updateGuide(); else if (state.mode === 'quiz') { renderQuiz(); renderField(); } else { renderCoach(); renderField(); } announce(`Field mirrored for a ${batterText()}. Off side is now on the ${state.rightHanded ? 'right, at 3 o’clock' : 'left, at 9 o’clock'}.`); });
+els.handButton.addEventListener('click', () => { if (state.mode === 'coach') beginFieldEdit(); applyHand(!state.rightHanded); if (state.mode === 'guide') updateGuide(); else if (state.mode === 'quiz') { startQuiz(state.quizPool, state.quizLabel, state.quizFromField); renderField(); } else { renderCoach(); renderField(); } announce(`Field mirrored for a ${batterText()}. Off side is now on the ${state.rightHanded ? 'right, at 3 o’clock' : 'left, at 9 o’clock'}.`); });
 els.contrastButton.addEventListener('click', () => { const enabled = document.body.classList.toggle('high-contrast'); els.contrastButton.setAttribute('aria-pressed', String(enabled)); announce(enabled ? 'High contrast mode enabled.' : 'High contrast mode disabled.'); });
 els.zoneFilter.addEventListener('change', (event) => { state.filter = event.target.value; const visible = visiblePositions(); if (state.mode !== 'coach' && !visible.includes(positions[state.selected])) state.selected = positions.indexOf(visible[0] || positions[0]); if (state.mode === 'guide') updateGuide(); else renderField(); announce(`Showing ${event.target.options[event.target.selectedIndex].text}.`); });
 
 els.fieldNameInput.addEventListener('input', (event) => { state.fieldName = event.target.value; });
-els.presetSelect.addEventListener('change', (event) => { const preset = presets[event.target.value]; if (!preset) return; loadField(preset.ids, preset.name, `${preset.name} loaded as a starting point. ${preset.ids.length} fielders placed. Change any position you like.`); els.presetSelect.value = event.target.value; });
+els.presetSelect.addEventListener('change', (event) => { const preset = presets[event.target.value]; if (!preset) return; beginFieldEdit(); loadField(preset.ids, preset.name, `${preset.name} loaded as a starting point. ${preset.ids.length} fielders placed. Change any position you like.`); els.presetSelect.value = event.target.value; });
 els.onlyMine.addEventListener('change', (event) => { state.onlyMyField = event.target.checked; renderField(); announce(state.onlyMyField ? 'Map shows only your field.' : 'Map shows every position so you can add more.'); });
 els.hearField.addEventListener('click', () => { const { heading, lines } = fieldReadout(); const text = `${heading} ${lines.join(' ')}`; if (!state.speech) toggleSpeech(); speak(text); announce(text); });
 els.quizField.addEventListener('click', () => { startQuiz(fieldIndices(), fieldTitle().toLowerCase() === 'your field' ? 'your field' : fieldTitle(), true); setMode('quiz'); els.quizOptions.querySelector('button')?.focus(); });
@@ -491,7 +591,7 @@ els.zoomButton.addEventListener('click', () => setZoom(!state.zoom));
 document.querySelectorAll('[data-move]').forEach((button) => button.addEventListener('click', () => nudgeFielder(button.dataset.move)));
 els.moveReset.addEventListener('click', resetFielder);
 els.moveSelect.addEventListener('change', () => { renderMoveSelect(); announce(els.moveStatus.textContent); });
-els.clearField.addEventListener('click', () => { loadField([], '', 'Field cleared. Wicket-keeper and bowler stay in.'); els.presetSelect.value = ''; });
+els.clearField.addEventListener('click', () => { beginFieldEdit(); loadField([], '', 'Field cleared. Wicket-keeper and bowler stay in.'); els.presetSelect.value = ''; });
 els.shortcutToggle.addEventListener('click', () => setShortcuts(!state.shortcuts));
 window.addEventListener('hashchange', readHash);
 
@@ -514,6 +614,22 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft' && state.mode === 'guide') { event.preventDefault(); stepGuide(-1); return; }
   if (action && state.shortcuts && !event.shiftKey) { event.preventDefault(); action(); }
 });
+
+// ---------- Coach interaction controls ----------
+$('#move-to-position').replaceChildren(new Option('Choose a position…',''), ...positions.filter(p=>!isFixed(p)).map(p=>new Option(p.name,p.id)));
+$('#move-to-position-button').addEventListener('click', moveToNamedPosition);
+$('#assignment-position').addEventListener('change', renderCommunication);
+$('#assign-player').addEventListener('click', () => {
+  const id = $('#assignment-position').value; if (!id) return;
+  const name = $('#assignment-name').value.trim(); beginFieldEdit();
+  if (name) state.names[id] = name; else delete state.names[id];
+  renderCoach(); renderField(); announce(name ? `${name} assigned to ${positions[byId(id)].name}.` : 'Player assignment removed.');
+});
+$('#coach-note').addEventListener('input', () => { $('#change-text').textContent = changeInstruction() || 'Move a fielder to generate an instruction.'; });
+$('#hear-change').addEventListener('click', () => { if (!state.speech) toggleSpeech(); say(changeInstruction()); });
+$('#copy-change').addEventListener('click', copyInstruction);
+$('#undo-field').addEventListener('click', restoreField);
+$('#player-view-toggle').addEventListener('click', () => setPlayerView(!state.playerView));
 
 // ---------- Start ----------
 setShortcuts(readStore(SHORTCUT_KEY, false) === true, true);

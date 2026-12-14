@@ -381,3 +381,28 @@ body.high-contrast .svg-field .field-marker--moved .marker-dot { stroke: #ffff00
 #cricket-svg.is-zoomed .svg-orientation { font-size: 8px; }
 #cricket-svg.is-zoomed .svg-batter-label { font-size: 6px; }
 #cricket-svg.is-zoomed .marker-hit { r: 11px; }
+
+/* Coach-first upgrade */
+.field-tool,.field-tool-select,.mode-tab,.text-button { min-height:44px; }
+.field-tool-select select:focus-visible,textarea:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+.mode-tab { font-size:14px; letter-spacing:0; padding:8px 4px; }
+.coach-card__description,.section-hint,.spatial-callout p:last-child,.field-summary { font-size:15px; }
+.field-change { margin:16px 0; padding:12px; border:1px solid var(--line); border-radius:12px; }
+.field-change h3 { font-size:16px; margin:0 0 8px; }
+.field-change p { font-size:15px; line-height:1.5; }
+.field-change textarea { width:100%; font:inherit; color:var(--ink); background:var(--paper-strong); border:1px solid var(--line); border-radius:8px; padding:8px; }
+#undo-field,#assign-player,#player-view-toggle { margin-top:10px; min-height:44px; width:100%; }
+#coach-builder.player-view .coach-edit { display:none !important; }
+#coach-builder.player-view .coach-card__description { display:none; }
+.svg-field .marker-dot--close { stroke-dasharray:2 2; }
+.svg-field .marker-dot--outfield { stroke-width:4; }
+.position-list__name { font-size:14px; }
+.main-mode-tabs { max-width:680px; margin:0 0 14px; }
+.related-positions { margin-top:12px; font-size:14px; }
+.related-positions summary { min-height:44px; cursor:pointer; font-weight:700; }
+.related-positions li { margin:8px 0; }
+
+/* High visibility keyboard focus on both light and dark surfaces. */
+.main-content :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #066b64 !important; outline-offset:3px !important; }
+.app-header :is(button,a):focus-visible, .svg-field .field-marker:focus-visible { outline:3px solid #facc15 !important; outline-offset:3px !important; }
+body.high-contrast .main-content :is(button,a,input,select,textarea,summary):focus-visible { outline-color:#ffff00 !important; }

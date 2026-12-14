@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { clockLabel, movementInstruction, cleanNames } from './coach-core.mjs';
+const p=(angle,dist,depth='infield')=>({angle,dist,depth});
+test('clock bearings wrap correctly',()=>{assert.equal(clockLabel(0),'12 o’clock');assert.equal(clockLabel(360),'12 o’clock');assert.equal(clockLabel(105),'half past 3');assert.equal(clockLabel(345),'half past 11');});
+test('point to backward point, unchanged depth',()=>{const s=movementInstruction('Player 1',p(90,120),p(105,120));assert.match(s,/from 3 o’clock/);assert.match(s,/half past 3/);assert.match(s,/Move clockwise/);assert.match(s,/Maintain your distance/);});
+test('left handed movement is mirrored and distance explained',()=>{const s=movementInstruction('Player 1',p(270,120),p(255,195,'boundary'));assert.match(s,/anticlockwise/);assert.match(s,/further towards the boundary/);});
+test('wrap around twelve uses the shortest direction',()=>{assert.match(movementInstruction('Player',p(345,120),p(0,120)),/Move clockwise/);assert.match(movementInstruction('Player',p(0,120),p(345,120)),/Move anticlockwise/);});
+test('depth only movement and coach note',()=>{const s=movementInstruction('Player',p(90,120),p(90,100,'close'),'Move five metres in');assert.match(s,/same clock direction/);assert.match(s,/closer/);assert.match(s,/Coach’s instruction: Move five metres in/);});
+test('names restricted to assigned IDs and length',()=>{const names=cleanNames(JSON.parse('{"point":"  Player 1  ","cover":42,"__proto__":"bad","unused":"No"}'),['point','cover']);assert.deepEqual({...names},{point:'Player 1'});assert.equal(Object.getPrototypeOf(names),null);assert.equal(cleanNames({point:'a'.repeat(100)},['point']).point.length,60);});
