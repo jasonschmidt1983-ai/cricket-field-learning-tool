@@ -401,3 +401,8 @@ body.high-contrast .svg-field .field-marker--moved .marker-dot { stroke: #ffff00
 .related-positions { margin-top:12px; font-size:14px; }
 .related-positions summary { min-height:44px; cursor:pointer; font-weight:700; }
 .related-positions li { margin:8px 0; }
+
+/* High visibility keyboard focus on both light and dark surfaces. */
+.main-content :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #066b64 !important; outline-offset:3px !important; }
+.app-header :is(button,a):focus-visible, .svg-field .field-marker:focus-visible { outline:3px solid #facc15 !important; outline-offset:3px !important; }
+body.high-contrast .main-content :is(button,a,input,select,textarea,summary):focus-visible { outline-color:#ffff00 !important; }

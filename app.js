@@ -397,7 +397,7 @@ function updateGuide(focusFrom) {
   els.title.textContent = position.name;
   els.description.textContent = `${depthText(position)} position. ${position.desc}`;
   els.cue.textContent = `${clockText(position)} from the batter · ${sideText(position)} · ${depthText(position)} · ${position.tactics}`;
-  const nearby = positions.filter(p => p.id !== position.id && (p.side === position.side || p.side === 'Straight' || p.side === 'Behind')).sort((a,b) => { const q=getCoordinates(position), x=getCoordinates(a), y=getCoordinates(b); return Math.hypot(x.x-q.x,x.y-q.y)-Math.hypot(y.x-q.x,y.y-q.y); }).slice(0,3);
+  const nearby = positions.filter(p => p.id !== position.id && (position.side === 'Behind' || position.side === 'Straight' || p.side === position.side || p.side === 'Straight' || p.side === 'Behind')).sort((a,b) => { const q=getCoordinates(position), x=getCoordinates(a), y=getCoordinates(b); return Math.hypot(x.x-q.x,x.y-q.y)-Math.hypot(y.x-q.x,y.y-q.y); }).slice(0,3);
   $('#related-positions').replaceChildren(...nearby.map(p => { const li=document.createElement('li'); li.textContent=movementInstruction(p.name,snapshotPosition(position),snapshotPosition(p)); return li; }));
   els.number.textContent = String(state.selected + 1).padStart(2, '0');
   els.progress.textContent = `${state.selected + 1} / ${positions.length}`;
