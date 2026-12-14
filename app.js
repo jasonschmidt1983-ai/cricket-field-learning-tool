@@ -83,7 +83,12 @@ function sideOf(position) {
   const a = c.angle; if (a < 8 || a > 352) return 'Behind'; if (Math.abs(a - 180) < 8) return 'Straight';
   return a < 180 ? 'Leg' : 'Off';
 }
-function nameOf(position) { return customOf(position) ? `${position.name} (moved)` : position.name; }
+function nameOf(position) {
+  const custom = customOf(position);
+  if (!custom) return position.name;
+  const standard = positions.find(p => p.angle === custom.angle && p.dist === custom.dist && !isFixed(p));
+  return standard ? standard.name : `Custom position (from ${position.name})`;
+}
 function toScreen(angle) { let a = (angle + 180) % 360; if (!state.rightHanded) a = (360 - a) % 360; return a; }
 function fromScreen(screen) { let a = ((screen % 360) + 360) % 360; if (!state.rightHanded) a = (360 - a) % 360; return Math.round((a - 180 + 360) % 360); }
 function screenAngle(position) { return toScreen(angleOf(position)); }
@@ -198,7 +203,7 @@ function markerLabel(position, index) {
   if (state.mode !== 'coach') return base;
   if (state.playerView) return `${playerName(position)}. ${base}`;
   if (isFixed(position)) return `${playerName(position)}. ${base} Always in the field.`;
-  return `${playerName(position)}. ${base} ${inField(position) ? 'In your field. Press to remove. Drag to move, or use Move a fielder.' : 'Not in your field. Press to add.'}`;
+  return `${playerName(position)}. ${base} ${inField(position) ? 'In your field. Press to select. Drag to move, or use Move a fielder. Remove using the position index.' : 'Not in your field. Press to add.'}`;
 }
 
 function renderMarkers() {
@@ -215,7 +220,7 @@ function renderMarkers() {
     if (moved) classes.push('field-marker--moved');
     if (coach && inField(position) && !isFixed(position)) classes.push('field-marker--draggable');
     const attrs = { class: classes.join(' '), tabindex: '0', role: 'button', 'aria-label': markerLabel(position, index) };
-    if (coach && !state.playerView && !isFixed(position)) attrs['aria-pressed'] = String(inField(position));
+    if (coach && !state.playerView && !isFixed(position)) attrs['aria-label'] = markerLabel(position, index);
     if (!coach && index === state.selected) attrs['aria-current'] = 'true';
     const group = createSvgElement('g', attrs);
     group.dataset.index = index;
@@ -233,7 +238,7 @@ function renderMarkers() {
       labelAttrs = { x: right ? x + 14 : x - 14, y: y + 4, 'text-anchor': right ? 'start' : 'end' };
     }
     const label = createSvgElement('text', { ...labelAttrs, class: 'marker-label', 'aria-hidden': 'true' });
-    label.textContent = coach && state.names[position.id] ? state.names[position.id].slice(0,18) : position.label || position.name;
+    label.textContent = coach && state.names[position.id] ? state.names[position.id].slice(0,18) : coach && customOf(position) ? nameOf(position) : position.label || position.name;
     // Invisible larger circle: easier to find by touch, including VoiceOver / TalkBack explore-by-touch.
     group.append(createSvgElement('circle', { cx: x, cy: y, r: 20, class: 'marker-hit' }), createSvgElement('circle', { cx: x, cy: y, r: 10, class: `marker-dot marker-dot--${zoneOf(position)}` }), label);
     group.addEventListener('click', () => { if (dragState.suppressClick) { dragState.suppressClick = false; return; } activate(index, 'marker'); });
@@ -362,7 +367,14 @@ function renderField(focusFrom) {
 // One entry point for a marker or list press: select in learn mode, toggle in coach mode.
 function activate(index, from) {
   state.selected = (index + positions.length) % positions.length;
-  if (state.mode === 'coach') { const p = positions[state.selected]; if (state.playerView) { say(`${playerName(p)}. ${nameOf(p)}, ${clockText(p)}, ${sideText(p).toLowerCase()}, ${depthText(p).toLowerCase()}.`); return; } toggleFielder(p, from); return; }
+  if (state.mode === 'coach') {
+    const p = positions[state.selected];
+    if (state.playerView) { say(`${playerName(p)}. ${nameOf(p)}, ${clockText(p)}, ${sideText(p).toLowerCase()}, ${depthText(p).toLowerCase()}.`); return; }
+    if (from === 'marker' && inField(p) && !isFixed(p)) {
+      els.moveSelect.value = p.id; renderMoveSelect(); say(`${playerName(p)} selected. ${els.moveStatus.textContent} Use Move a fielder to adjust, or remove from the position index.`); return;
+    }
+    toggleFielder(p, from); return;
+  }
   updateGuide(from); say(positionText(state.selected));
 }
 function moveFocus(fromIndex, direction) {
@@ -446,7 +458,7 @@ function fieldIndices() { return positions.map((position, index) => (inField(pos
 function clockwiseFromKeeper(indices) { return [...indices].sort((a, b) => ((screenAngle(positions[a]) - 180 + 360) % 360) - ((screenAngle(positions[b]) - 180 + 360) % 360)); }
 function fieldTitle() { return state.fieldName.trim() || 'Your field'; }
 function fieldReadout() {
-  const lines = clockwiseFromKeeper(fieldIndices()).map((index) => { const position = positions[index]; return `${playerName(position)}${state.names[position.id] ? ` (${nameOf(position)})` : ''}: ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.`; });
+  const lines = clockwiseFromKeeper(fieldIndices()).map((index) => { const position = positions[index]; return `${state.names[position.id] ? `${playerName(position)} (${nameOf(position)})` : nameOf(position)}: ${clockText(position)}, ${sideText(position).toLowerCase()}, ${depthText(position).toLowerCase()}.`; });
   return { heading: `${fieldTitle()}, for a ${batterText()}. ${state.field.size} of ${MAX_FIELDERS} fielders placed, plus wicket-keeper and bowler. Going clockwise from the keeper:`, lines };
 }
 
@@ -552,7 +564,7 @@ els.next.addEventListener('click', () => stepGuide(1));
 Object.entries(els.tabs).forEach(([mode, tab]) => {
   tab.addEventListener('click', () => setMode(mode));
   tab.addEventListener('keydown', (event) => {
-    const order = ['guide', 'quiz', 'coach']; const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const order = ['guide', 'coach', 'quiz']; const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return; event.preventDefault(); event.stopPropagation();
     const next = order[(order.indexOf(mode) + step + order.length) % order.length]; setMode(next); els.tabs[next].focus();
   });
