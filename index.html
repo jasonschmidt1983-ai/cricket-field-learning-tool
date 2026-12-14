@@ -24,9 +24,14 @@
       <main id="main-content" class="main-content">
         <section class="intro-block" aria-labelledby="page-title">
           <h1 id="page-title">Know where <em>the field starts.</em></h1>
-          <p class="intro-copy">Use the pitch as your anchor. Pick a position on the map, follow the guide, test yourself in the quiz, or build a field as a coach.</p>
+          <p class="intro-copy">Learn where positions sit in relation to the batter, or use the Coach’s box to set your team’s field and explain changes.</p>
         </section>
 
+                    <div class="mode-tabs main-mode-tabs" role="tablist" aria-label="Learning mode">
+              <button id="guide-tab" class="mode-tab mode-tab--active" type="button" role="tab" aria-selected="true" aria-controls="guide-panel">Learn</button>
+              <button id="coach-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="coach-builder" tabindex="-1">Coach’s box</button>
+              <button id="quiz-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="quiz-panel" tabindex="-1">Practise</button>
+            </div>
         <section class="learning-layout" aria-label="Cricket field learning area">
           <div class="field-column">
             <div class="field-header">
@@ -76,11 +81,7 @@
 
           <aside class="coach-panel" aria-label="Learning coach">
             <div class="coach-panel__topline"><span class="coach-status"><span class="coach-status__dot"></span><span id="coach-status-label">READY TO EXPLORE</span></span><span id="progress-label">1 / 23</span></div>
-            <div class="mode-tabs" role="tablist" aria-label="Learning mode">
-              <button id="guide-tab" class="mode-tab mode-tab--active" type="button" role="tab" aria-selected="true" aria-controls="guide-panel">GUIDE</button>
-              <button id="quiz-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="quiz-panel" tabindex="-1">QUIZ</button>
-              <button id="coach-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="coach-builder" tabindex="-1">COACH</button>
-            </div>
+
 
             <section id="guide-panel" class="coach-panel__body" role="tabpanel" aria-labelledby="guide-tab">
               <div class="coach-card coach-card--guide">
@@ -88,7 +89,7 @@
                 <h2 id="position-title">Wicket-keeper</h2>
                 <p id="position-description" class="coach-card__description">Behind the batter, directly in line with the stumps. The keeper receives the ball after it passes the batter.</p>
                 <div class="spatial-callout"><span class="spatial-callout__icon" aria-hidden="true">◎</span><div><p class="spatial-callout__label">SPATIAL CUE</p><p id="position-cue">Directly behind the batter, closest to the stumps.</p></div></div>
-                <button id="speak-button" class="speak-button" type="button"><span aria-hidden="true">◖</span><span id="speak-label">Read this position aloud</span><kbd aria-hidden="true">Alt+Shift+R</kbd></button>
+                <details class="related-positions"><summary>Nearby positions and how to reach them</summary><ul id="related-positions"></ul></details><button id="speak-button" class="speak-button" type="button"><span aria-hidden="true">◖</span><span id="speak-label">Read this position aloud</span><kbd aria-hidden="true">Alt+Shift+R</kbd></button>
               </div>
               <div class="coach-controls">
                 <button id="previous-button" class="secondary-button" type="button"><span aria-hidden="true">←</span> Previous</button>
@@ -114,11 +115,12 @@
               <div class="coach-card coach-card--builder">
                 <p class="coach-card__eyebrow">COACH’S FIELD <span id="field-count" class="count-badge">0 / 9 fielders</span></p>
                 <h2>Set your field</h2>
+                <button id="player-view-toggle" class="secondary-button" type="button" aria-pressed="false">Open player view</button>
                 <p class="coach-card__description">Wicket-keeper and bowler are always in. Add up to 9 fielders from the map or the position index, or start from a preset. Then move any fielder to where you want them.</p>
-                <label class="builder-field" for="field-name">Field name
+                <label class="builder-field coach-edit" for="field-name">Field name
                   <input id="field-name" type="text" autocomplete="off" placeholder="e.g. Spin from the river end" maxlength="60" />
                 </label>
-                <label class="builder-field" for="field-preset">Start from a preset
+                <label class="builder-field coach-edit" for="field-preset">Start from a preset
                   <select id="field-preset">
                     <option value="">Choose a preset…</option>
                     <option value="new-ball">New-ball attack</option>
@@ -127,14 +129,20 @@
                     <option value="boundary">Boundary riders</option>
                   </select>
                 </label>
-                <label class="builder-check"><input id="only-my-field" type="checkbox" /> Show only my field on the map</label>
-                <fieldset class="move-fielder">
+                <label class="builder-check coach-edit"><input id="only-my-field" type="checkbox" /> Show only my field on the map</label>
+                <fieldset class="move-fielder coach-edit">
+                  <legend>Assign a player</legend>
+                  <label class="builder-field" for="assignment-position">Position<select id="assignment-position"></select></label>
+                  <label class="builder-field" for="assignment-name">Player name<input id="assignment-name" maxlength="60" autocomplete="off" placeholder="Enter a name, or leave blank to remove"></label>
+                  <button id="assign-player" class="primary-button" type="button">Save assignment</button>
+                </fieldset>
+                <fieldset class="move-fielder coach-edit">
                   <legend>Move a fielder</legend>
                   <p class="move-fielder__hint">Drag a fielder on the map, or pick one here and move it by clock direction and depth. Each button moves half an hour or one step deeper or closer.</p>
                   <label class="builder-field" for="move-select">Fielder
                     <select id="move-select"></select>
                   </label>
-                  <p id="move-status" class="move-fielder__status"></p>
+                  <p id="move-status" class="move-fielder__status"></p><label class="builder-field" for="move-to-position">Move directly to a position<select id="move-to-position"></select></label><button id="move-to-position-button" class="secondary-button" type="button">Move fielder</button>
                   <div class="move-fielder__grid">
                     <button class="secondary-button" type="button" data-move="anti">Anticlockwise</button>
                     <button class="secondary-button" type="button" data-move="clock">Clockwise</button>
@@ -143,25 +151,34 @@
                   </div>
                   <button id="move-reset" class="text-button" type="button">Put back in its standard position</button>
                 </fieldset>
+                <section class="field-change coach-edit" aria-labelledby="change-heading">
+                  <h3 id="change-heading">Explain a fielding change</h3>
+                  <p id="change-text" role="status" aria-live="polite">Move a fielder to generate an instruction.</p>
+                  <label class="builder-field" for="coach-note">Optional instruction<textarea id="coach-note" rows="2" maxlength="300" placeholder="For example: move five metres back"></textarea></label>
+                  <div class="coach-controls"><button id="hear-change" class="primary-button" type="button" disabled>Hear change</button><button id="copy-change" class="secondary-button" type="button" disabled>Copy change</button></div>
+                  <textarea id="instruction-copy" aria-label="Fielding instruction to copy" readonly hidden></textarea>
+                  <button id="undo-field" class="secondary-button" type="button" disabled>Undo last field edit</button>
+                </section>
                 <p class="spatial-callout__label">YOUR FIELD, CLOCKWISE FROM THE KEEPER</p>
                 <ol id="field-summary" class="field-summary"></ol>
               </div>
               <div class="coach-controls">
                 <button id="hear-field" class="primary-button" type="button">Hear this field</button>
-                <button id="quiz-field" class="secondary-button" type="button">Quiz me on it</button>
+                <button id="quiz-field" class="text-button coach-edit" type="button">Optional practice</button>
               </div>
               <div class="coach-controls">
-                <button id="save-field" class="secondary-button" type="button">Save</button>
+                <button id="save-field" class="secondary-button coach-edit" type="button">Save field</button>
                 <button id="share-field" class="secondary-button" type="button">Copy share link</button>
                 <button id="download-field" class="secondary-button" type="button">Download as text</button>
               </div>
+              <label class="builder-check coach-edit"><input id="share-names" type="checkbox"> Include player names in the share link (anyone with the link can see them)</label>
               <div id="share-output" class="share-output" hidden>
                 <label for="share-link">Share link</label>
                 <input id="share-link" type="text" readonly />
               </div>
-              <p class="spatial-callout__label saved-fields__label">SAVED ON THIS DEVICE</p>
-              <ul id="saved-fields" class="saved-fields"></ul>
-              <button id="clear-field" class="text-button" type="button">Clear field and start again</button>
+              <p class="spatial-callout__label saved-fields__label coach-edit">SAVED ON THIS DEVICE</p>
+              <ul id="saved-fields" class="saved-fields coach-edit"></ul>
+              <button id="clear-field" class="text-button coach-edit" type="button">Clear field and start again</button>
             </section>
 
             <div class="coach-tip"><span class="coach-tip__mark" aria-hidden="true">i</span><p><strong>Learning tip</strong><br />Say the position name, then imagine the pitch as your clock face.</p></div>
